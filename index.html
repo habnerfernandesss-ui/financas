@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CapTechEng — Calculadoras de Engenharia, Central de Gás GLP e Orçamentos PDF Grátis</title>
+  <meta name="description" content="Plataforma 100% gratuita da CapTechEng (www.captecheng.com): Gerador de Orçamentos, OS e Laudos em PDF com QR Code Pix e envio no WhatsApp, além de Super Calculadora de Engenharia para Central de Gás GLP (Renouard, Gay-Lussac), Elétrica, HVAC, Hidráulica, Obras e Mecânica." />
+  <meta name="keywords" content="calculadora de engenharia, central de gás GLP, fórmula de Renouard, teste de estanqueidade Gay-Lussac, dimensionamento elétrico NBR 5410, gerador de orçamento pdf grátis, ordem de serviço whatsapp, CapTechEng" />
+  <meta name="author" content="CapTechEng" />
+  <link rel="canonical" href="https://www.captecheng.com/" />
+
+  <!-- Open Graph / Redes Sociais -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.captecheng.com/" />
+  <meta property="og:title" content="CapTechEng — Super Calculadora de Engenharia & Gerador de Orçamentos PDF Grátis" />
+  <meta property="og:description" content="Ferramentas técnicas gratuitas para engenheiros, técnicos de gás, eletricistas, encanadores e autônomos. Gere PDFs com Pix e calcule projetos em segundos." />
+  <meta property="og:site_name" content="CapTechEng" />
+  <meta property="og:locale" content="pt_BR" />
+
+  <!-- === GOOGLE ADSENSE: COLE AQUI A TAG DO SEU ADSENSE (ca-pub-...) === -->
+  <!-- Exemplo após aprovação: <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            slatex: '#0F172A',
+            engblue: '#2563EB',
+            engamber: '#F59E0B',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- QRCode.js CDN (QR Code Pix EMV real) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- html2pdf.js CDN (Exportação A4) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Folha A4 na Prévia */
+    .a4-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: auto;
+      padding: 1rem;
+    }
+    #pdf-document {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+      border-radius: 4px;
+      position: relative;
+      box-sizing: border-box;
+      padding: 13mm 14mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform-origin: top center;
+    }
+    .avoid-break {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    #signature-pad {
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .formula-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: #0F172A;
+      color: #F8FAFC;
+    }
+
+    /* Impressão A4 limpa (esconde interface e anúncios) */
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
+      .no-print, .adsense-slot { display: none !important; }
+      #view-orcamento { display: block !important; }
+      #editor-column { display: none !important; }
+      #preview-column {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      .a4-wrapper { padding: 0 !important; display: block !important; overflow: visible !important; }
+      #pdf-document {
+        width: 210mm !important;
+        min-height: 297mm !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        margin: 0 auto !important;
+        transform: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER SUPERIOR FIXO ==================== -->
+  <header class="no-print sticky top-0 z-40 bg-[#0F172A] text-white border-b border-slate-800 shadow-lg">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Logo CapTechEng -->
+      <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="switchTopTab('orcamento')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 border border-blue-400/30 flex items-center justify-center shadow-lg shadow-blue-600/25 shrink-0">
+          <i data-lucide="cpu" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-display font-extrabold text-base sm:text-lg tracking-tight">CapTech<span class="text-amber-400">Eng</span></span>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">100% GRATUITO</span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate">www.captecheng.com</p>
+        </div>
+      </div>
+
+      <!-- 3 Abas Principais (Desktop) -->
+      <nav class="hidden lg:flex items-center gap-1.5 bg-slate-800/80 p-1 rounded-xl border border-slate-700/80">
+        <button onclick="switchTopTab('orcamento')" data-toptab="orcamento" class="top-tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition">
+          <i data-lucide="file-text" class="w-4 h-4"></i> Orçamentos & OS (PDF + ZAP)
+        </button>
+        <button onclick="switchTopTab('calculadora')" data-toptab="calculadora" class="top-tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition">
+          <i data-lucide="calculator" class="w-4 h-4"></i> Super Calculadora de Engenharia
+        </button>
+        <button onclick="switchTopTab('manual')" data-toptab="manual" class="top-tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition">
+          <i data-lucide="book-open" class="w-4 h-4"></i> Manual & Fórmulas Técnicas
+        </button>
+      </nav>
+
+      <!-- Ações Rápidas -->
+      <div class="flex items-center gap-2">
+        <button onclick="handleDownloadPDF()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-md transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Baixar PDF</span>
+        </button>
+        <button onclick="openWhatsAppModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Enviar ZAP</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3 Abas Principais (Mobile/Tablet) -->
+    <div class="lg:hidden grid grid-cols-3 border-t border-slate-800 bg-slate-900/95">
+      <button onclick="switchTopTab('orcamento')" data-toptab="orcamento" class="top-tab-btn-mob flex flex-col items-center justify-center py-2 px-1 text-[11px] font-bold border-b-2 transition">
+        <i data-lucide="file-text" class="w-4 h-4 mb-0.5"></i> Orçamentos
+      </button>
+      <button onclick="switchTopTab('calculadora')" data-toptab="calculadora" class="top-tab-btn-mob flex flex-col items-center justify-center py-2 px-1 text-[11px] font-bold border-b-2 transition">
+        <i data-lucide="calculator" class="w-4 h-4 mb-0.5"></i> Calculadora
+      </button>
+      <button onclick="switchTopTab('manual')" data-toptab="manual" class="top-tab-btn-mob flex flex-col items-center justify-center py-2 px-1 text-[11px] font-bold border-b-2 transition">
+        <i data-lucide="book-open" class="w-4 h-4 mb-0.5"></i> Manual
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== GOOGLE ADSENSE: SLOT 1 (BANNER TOPO RESPONSIVO) ==================== -->
+  <div class="adsense-slot no-print max-w-[1600px] w-full mx-auto px-3 sm:px-6 pt-3">
+    <!-- GOOGLE ADSENSE - BANNER TOPO RESPONSIVO (728x90 Desktop / 320x100 Mobile)
+         Cole abaixo o seu bloco <ins class="adsbygoogle" ...></ins> e <script>(adsbygoogle = window.adsbygoogle || []).push({});</script> -->
+    <div class="w-full min-h-[72px] bg-slate-100 border border-dashed border-slate-300 rounded-xl flex items-center justify-between px-4 py-2 text-slate-400">
+      <div class="flex items-center gap-2 text-xs">
+        <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-500 font-bold text-[10px] uppercase">Publicidade</span>
+        <span class="hidden sm:inline">Espaço reservado Google AdSense — Banner Topo Responsivo (captecheng.com)</span>
+        <span class="sm:hidden">Espaço Google AdSense — Topo</span>
+      </div>
+      <span class="text-[10px] font-mono text-slate-400">AD-SLOT-TOP</span>
+    </div>
+  </div>
+
+  <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-4 space-y-6">
+
+    <!-- ========================================================================= -->
+    <!-- ABA 1: GERADOR DE ORÇAMENTOS, OS E LAUDOS EM PDF + WHATSAPP               -->
+    <!-- ========================================================================= -->
+    <section id="view-orcamento" class="top-view">
+      <!-- Seletor Mobile Editor vs Prévia A4 -->
+      <div class="no-print lg:hidden grid grid-cols-2 gap-2 mb-3 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm">
+        <button onclick="toggleOrcMobileView('editor')" id="btn-mob-editor" class="py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition">1. Editar Dados</button>
+        <button onclick="toggleOrcMobileView('preview')" id="btn-mob-preview" class="py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition">2. Ver Folha A4 / PDF</button>
+      </div>
+
+      <div class="lg:grid lg:grid-cols-12 lg:gap-5 items-start">
+
+        <!-- COLUNA ESQUERDA: EDITOR -->
+        <div id="editor-column" class="no-print lg:col-span-5 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+          <!-- Sub-abas do Editor -->
+          <div class="grid grid-cols-4 border-b border-slate-200 bg-slate-50 p-1.5 gap-1">
+            <button onclick="switchEditorTab('montar')" data-edtab="montar" class="ed-tab-btn py-2 px-1 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition">
+              <i data-lucide="wrench" class="w-3.5 h-3.5"></i> Montar
+            </button>
+            <button onclick="switchEditorTab('lucro')" data-edtab="lucro" class="ed-tab-btn py-2 px-1 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition">
+              <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> Lucro
+            </button>
+            <button onclick="switchEditorTab('historico')" data-edtab="historico" class="ed-tab-btn py-2 px-1 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition">
+              <i data-lucide="folder-clock" class="w-3.5 h-3.5"></i> Histórico
+            </button>
+            <button onclick="switchEditorTab('perfil')" data-edtab="perfil" class="ed-tab-btn py-2 px-1 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition">
+              <i data-lucide="building-2" class="w-3.5 h-3.5"></i> Empresa
+            </button>
+          </div>
+
+          <div class="p-4 space-y-5 max-h-[82vh] overflow-y-auto">
+
+            <!-- SUB-ABA: MONTAR -->
+            <div id="edpanel-montar" class="ed-panel space-y-4">
+              <!-- Tipo e Número -->
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Documento</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-semibold text-slate-500">Nº:</span>
+                    <input type="text" id="doc-number" value="#ORC-2026-001" oninput="renderDocument()" class="w-32 text-xs font-bold bg-white border border-slate-300 rounded-lg px-2 py-1 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                    <button onclick="resetDocument()" title="Novo documento em branco" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-blue-600">
+                      <i data-lucide="file-plus" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  <button onclick="setDocType('ORÇAMENTO')" data-doctype="ORÇAMENTO" class="doctype-btn py-2 px-2 rounded-lg text-[11px] font-bold border transition">Orçamento</button>
+                  <button onclick="setDocType('ORDEM DE SERVIÇO')" data-doctype="ORDEM DE SERVIÇO" class="doctype-btn py-2 px-2 rounded-lg text-[11px] font-bold border transition">OS</button>
+                  <button onclick="setDocType('LAUDO TÉCNICO')" data-doctype="LAUDO TÉCNICO" class="doctype-btn py-2 px-2 rounded-lg text-[11px] font-bold border transition">Laudo</button>
+                  <button onclick="setDocType('RECIBO')" data-doctype="RECIBO" class="doctype-btn py-2 px-2 rounded-lg text-[11px] font-bold border transition">Recibo</button>
+                </div>
+              </div>
+
+              <!-- Catálogo Rápido de 1 Clique (9 Profissões) -->
+              <div class="border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                    <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i> Catálogo Rápido (1 Clique)
+                  </h3>
+                  <span class="text-[11px] text-slate-400">9 categorias</span>
+                </div>
+                <div id="catalog-categories" class="flex flex-wrap gap-1.5"></div>
+                <div id="catalog-services" class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100"></div>
+              </div>
+
+              <!-- Dados do Cliente -->
+              <div class="border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                  <i data-lucide="user" class="w-4 h-4 text-blue-600"></i> Cliente & Obra
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input type="text" id="client-name" oninput="renderDocument()" placeholder="Nome do Cliente / Condomínio" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                  <input type="tel" id="client-phone" oninput="maskPhone(this); renderDocument()" placeholder="WhatsApp (11) 99999-9999" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                  <input type="text" id="client-doc" oninput="renderDocument()" placeholder="CPF / CNPJ do Cliente (opcional)" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                  <input type="text" id="client-address" oninput="renderDocument()" placeholder="Endereço completo da obra / serviço" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                </div>
+              </div>
+
+              <!-- Itens do Orçamento -->
+              <div class="border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                    <i data-lucide="list-checks" class="w-4 h-4 text-emerald-600"></i> Serviços e Materiais
+                  </h3>
+                  <button onclick="addEmptyItem()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Novo Item
+                  </button>
+                </div>
+                <div id="items-editor-list" class="space-y-2"></div>
+              </div>
+
+              <!-- Condições Comerciais -->
+              <div class="border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-amber-600"></i> Condições Comerciais
+                </h3>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-500 mb-1">Desconto</label>
+                    <div class="flex gap-1">
+                      <input type="number" id="doc-discount" value="0" min="0" step="0.01" oninput="renderDocument()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 focus:bg-white focus:outline-none" />
+                      <select id="doc-discount-type" onchange="renderDocument()" class="text-xs font-bold bg-slate-100 border border-slate-200 rounded-lg px-2">
+                        <option value="R$">R$</option>
+                        <option value="%">%</option>
+                      </select>
+                    </div>
+                  </div>
+              <!-- Sistema de Dupla Assinatura (Técnico + Cliente/Responsável) -->
+              <div class="border border-slate-200 rounded-xl p-3.5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                    <i data-lucide="pen-tool" class="w-4 h-4 text-indigo-600"></i> Assinatura do Técnico
+                  </h3>
+                  <button onclick="clearSignature()" class="text-[11px] font-bold text-rose-600 hover:underline">Limpar</button>
+                </div>
+                <div class="border-2 border-dashed border-slate-200 rounded-xl bg-slate-50 relative overflow-hidden">
+                  <canvas id="signature-pad" class="w-full h-24 block"></canvas>
+                  <span id="sig-placeholder" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">Assine aqui com dedo ou mouse</span>
+                </div>
+
+                <!-- Toggle Assinatura do Cliente / Responsável -->
+                <div class="pt-2 border-t border-slate-200 space-y-2.5">
+                  <label class="flex items-center justify-between cursor-pointer">
+                    <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                      <i data-lucide="user-check" class="w-4 h-4 text-blue-600"></i> Incluir Assinatura do Cliente / Responsável
+                    </span>
+                    <input type="checkbox" id="toggle-client-sig" onchange="toggleClientSignature(this.checked)" class="w-4 h-4 rounded accent-blue-600 cursor-pointer" />
+                  </label>
+
+                  <div id="client-sig-panel" class="hidden space-y-2.5 bg-blue-50/60 border border-blue-200 rounded-xl p-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input type="text" id="client-sig-name" oninput="updateClientSigFields()" placeholder="Nome de quem recebe / autoriza" class="text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                      <input type="text" id="client-sig-role" oninput="updateClientSigFields()" placeholder="Cargo ou CPF (ex: Síndico, Proprietário)" class="text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <button type="button" onclick="setClientSigMode('screen')" id="btn-csig-screen" class="py-1.5 px-2 rounded-lg text-[11px] font-bold border transition">Assinar na tela agora</button>
+                      <button type="button" onclick="setClientSigMode('paper')" id="btn-csig-paper" class="py-1.5 px-2 rounded-lg text-[11px] font-bold border transition">Linha em branco (papel)</button>
+                    </div>
+
+                    <div id="client-sig-screen-box" class="space-y-2">
+                      <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-slate-600">Assinatura do Cliente:</span>
+                        <div class="flex items-center gap-2">
+                          <button type="button" onclick="openClientSigModal()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold">
+                            <i data-lucide="maximize-2" class="w-3 h-3"></i> Tela Destaque
+                          </button>
+                          <button type="button" onclick="clearClientSignature()" class="text-[11px] font-bold text-rose-600 hover:underline">Limpar</button>
+                        </div>
+                      </div>
+                      <div class="border-2 border-dashed border-blue-300 rounded-xl bg-white relative overflow-hidden">
+                        <canvas id="client-signature-pad" class="w-full h-24 block" style="touch-action:none;cursor:crosshair;"></canvas>
+                        <span id="client-sig-placeholder" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">Cliente assina aqui com o dedo</span>
+                      </div>
+                      <p id="client-sig-ts-preview" class="hidden text-[10px] font-semibold text-emerald-700"></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Botões Principais -->
+              <div class="grid grid-cols-3 gap-2 pt-1">
+                <button onclick="saveToHistory()" class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                  <i data-lucide="save" class="w-4 h-4"></i> Salvar
+                </button>
+                <button onclick="window.print()" class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition">
+                  <i data-lucide="printer" class="w-4 h-4"></i> Imprimir A4
+                </button>
+                <button onclick="shareDocumentWebAPI()" class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold border border-blue-200 transition">
+                  <i data-lucide="share-2" class="w-4 h-4"></i> Compartilhar
+                </button>
+              </div>
+            </div>
+
+            <!-- SUB-ABA: RAIO-X DO LUCRO REAL (PRIVADO) -->
+            <div id="edpanel-lucro" class="ed-panel hidden space-y-4">
+              <div class="bg-[#0F172A] text-white rounded-xl p-4">
+                <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-400">
+                  <i data-lucide="eye-off" class="w-3.5 h-3.5"></i> Painel Privado — Nunca aparece no PDF
+                </span>
+                <h3 class="font-display font-extrabold text-base mt-1">Raio-X do Lucro Real</h3>
+                <p class="text-xs text-slate-300 mt-0.5">Os custos internos de cada item são somados automaticamente ao deslocamento abaixo.</p>
+              </div>
+
+              <div class="border border-slate-200 rounded-xl p-3.5 space-y-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Deslocamento / Combustível / Ajudante Extra (R$)</label>
+                  <input type="number" id="extra-cost" value="40" min="0" step="0.01" oninput="updateProfitPanel()" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                  <span class="text-[10px] font-bold uppercase text-slate-500">Faturamento Bruto</span>
+                  <p id="px-gross" class="font-display text-lg font-extrabold text-slate-900 mt-0.5">R$ 0,00</p>
+                </div>
+                <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+                  <span class="text-[10px] font-bold uppercase text-rose-700">Custos Totais</span>
+                  <p id="px-costs" class="font-display text-lg font-extrabold text-rose-800 mt-0.5">R$ 0,00</p>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                  <span class="text-[10px] font-bold uppercase text-emerald-700">Lucro Líquido Real</span>
+                  <p id="px-net" class="font-display text-xl font-extrabold text-emerald-800 mt-0.5">R$ 0,00</p>
+                </div>
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
+                  <span class="text-[10px] font-bold uppercase text-blue-700">Margem de Lucro</span>
+                  <p id="px-margin" class="font-display text-xl font-extrabold text-blue-800 mt-0.5">0%</p>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-[11px] font-bold text-slate-600">
+                  <span>Saúde da Margem</span>
+                  <span id="px-health-label">Calculando...</span>
+                </div>
+                <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                  <div id="px-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUB-ABA: HISTÓRICO (MINI-CRM) -->
+            <div id="edpanel-historico" class="ed-panel hidden space-y-3">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="bg-[#0F172A] text-white rounded-xl p-3">
+                  <span class="text-[10px] text-slate-400 uppercase font-bold">Total Orçado</span>
+                  <p id="crm-total" class="font-display text-base font-extrabold mt-0.5">R$ 0,00</p>
+                </div>
+                <div class="bg-emerald-600 text-white rounded-xl p-3">
+                  <span class="text-[10px] text-emerald-100 uppercase font-bold">Aprovado / Concluído</span>
+                  <p id="crm-approved" class="font-display text-base font-extrabold mt-0.5">R$ 0,00</p>
+                </div>
+              </div>
+              <div id="history-list" class="space-y-2.5"></div>
+            </div>
+
+            <!-- SUB-ABA: MINHA EMPRESA (PERFIL SALVO) -->
+            <div id="edpanel-perfil" class="ed-panel hidden space-y-3">
+              <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
+                <div id="logo-thumb" class="w-14 h-14 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                  <i data-lucide="image" class="w-6 h-6 text-slate-300"></i>
+                </div>
+                <div class="space-y-1.5">
+                  <p class="text-xs font-bold text-slate-700">Logomarca da Empresa</p>
+                  <div class="flex items-center gap-2">
+                    <label class="cursor-pointer px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">
+                      Enviar Logo
+                      <input type="file" id="logo-file" accept="image/*" onchange="uploadLogo(event)" class="hidden" />
+                    </label>
+                    <button onclick="removeLogo()" class="text-xs font-semibold text-rose-600 hover:underline">Remover</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input type="text" id="prof-name" oninput="saveProfile()" placeholder="Nome / Empresa" class="sm:col-span-2 text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none" />
+                <input type="text" id="prof-spec" oninput="saveProfile()" placeholder="Especialidade (ex: Gás GLP & Elétrica)" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none" />
+                <input type="text" id="prof-doc" oninput="saveProfile()" placeholder="CPF ou CNPJ" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none" />
+                <input type="text" id="prof-reg" oninput="saveProfile()" placeholder="Registro CREA / CFT / TRT (opcional)" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none" />
+                <input type="tel" id="prof-phone" oninput="maskPhone(this); saveProfile()" placeholder="Seu WhatsApp" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none" />
+                <input type="text" id="prof-city" oninput="saveProfile()" placeholder="Cidade / UF (ex: Brasília - DF)" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none" />
+                <input type="text" id="prof-pix-key" oninput="saveProfile()" placeholder="Chave Pix" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none" />
+                <input type="text" id="prof-pix-name" oninput="saveProfile()" placeholder="Nome do Titular Pix" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:bg-white focus:outline-none" />
+              </div>
+              <p class="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 font-medium">
+                Todos os dados da sua empresa são salvos automaticamente neste dispositivo.
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- COLUNA DIREITA: PRÉVIA A4 EM TEMPO REAL -->
+        <div id="preview-column" class="hidden lg:block lg:col-span-7 bg-slate-200/80 border border-slate-300/80 rounded-2xl overflow-hidden">
+          <div class="no-print bg-slate-100 border-b border-slate-300 px-4 py-2.5 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="file-check-2" class="w-4 h-4 text-blue-600"></i> Prévia Corporativa A4 (Tempo Real)
+            </span>
+            <div class="flex items-center gap-2">
+              <button onclick="handleDownloadPDF()" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">Baixar PDF</button>
+              <button onclick="openWhatsAppModal()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Enviar ZAP</button>
+            </div>
+          </div>
+
+          <div class="a4-wrapper">
+            <div id="pdf-document">
+              <div class="space-y-4">
+                <!-- Cabeçalho A4 -->
+                <div class="flex items-start justify-between gap-4 pb-3 border-b-2 border-[#0F172A]">
+                  <div class="flex items-center gap-3.5">
+                    <div id="a4-logo-box" class="hidden w-16 h-16 rounded-lg border border-slate-200 p-1 bg-white flex items-center justify-center shrink-0">
+                      <img id="a4-logo-img" src="" alt="Logo" class="max-w-full max-h-full object-contain" />
+                    </div>
+                    <div>
+                      <h1 id="a4-prof-name" class="font-display text-xl font-extrabold text-[#0F172A] leading-tight">CapTechEng Serviços Técnicos</h1>
+                      <p id="a4-prof-spec" class="text-xs font-semibold text-blue-700 mt-0.5">Engenharia, Central de Gás GLP e Manutenção</p>
+                      <p id="a4-prof-meta" class="text-[10px] text-slate-500 mt-1"></p>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span id="a4-doctype" class="inline-block px-3 py-1 rounded-md bg-[#0F172A] text-amber-400 text-xs font-extrabold uppercase tracking-wider">ORÇAMENTO</span>
+                    <p id="a4-docnum" class="font-display text-sm font-extrabold text-slate-900 mt-1">#ORC-2026-001</p>
+                    <p id="a4-docdate" class="text-[10px] text-slate-500"></p>
+                  </div>
+                </div>
+
+                <!-- Cliente -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 grid grid-cols-12 gap-2 text-xs">
+                  <div class="col-span-7">
+                    <span class="text-[9px] font-bold uppercase text-slate-400">Cliente / Contratante</span>
+                    <p id="a4-client-name" class="font-bold text-slate-900 text-sm">Cliente não informado</p>
+                    <p id="a4-client-address" class="text-[11px] text-slate-600 mt-0.5"></p>
+                  </div>
+                  <div class="col-span-5 text-right border-l border-slate-200 pl-2">
+                    <span class="text-[9px] font-bold uppercase text-slate-400">Contato & Condições</span>
+                    <p id="a4-client-phone" class="font-semibold text-slate-700 text-xs"></p>
+                    <p id="a4-validity" class="text-[10px] text-slate-500 mt-0.5"></p>
+                    <p id="a4-deadline" class="text-[10px] text-slate-500"></p>
+                  </div>
+                </div>
+
+                <!-- Tabela de Itens -->
+                <table class="w-full border-collapse text-left">
+                  <thead>
+                    <tr class="bg-[#0F172A] text-white text-[10px] uppercase tracking-wider">
+                      <th class="py-2 px-3 rounded-tl-lg w-[52%]">Descrição do Serviço / Material</th>
+                      <th class="py-2 px-2 text-center w-[14%]">Qtd / Un</th>
+                      <th class="py-2 px-2 text-right w-[17%]">Unitário</th>
+                      <th class="py-2 px-3 text-right rounded-tr-lg w-[17%]">Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody id="a4-items-body" class="text-xs divide-y divide-slate-200 border-b border-slate-200"></tbody>
+                </table>
+
+                <!-- Pix + Resumo Financeiro -->
+                <div class="avoid-break grid grid-cols-12 gap-3 pt-1">
+                  <div id="a4-pix-box" class="col-span-7 bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+                    <div id="a4-qrcode" class="w-24 h-24 bg-white p-1.5 rounded-lg border border-slate-200 shrink-0 flex items-center justify-center"></div>
+                    <div class="min-w-0 space-y-1">
+                      <span class="inline-block px-1.5 py-0.5 rounded bg-teal-600 text-white text-[9px] font-extrabold uppercase">PIX QR CODE</span>
+                      <p id="a4-pix-title" class="text-xs font-extrabold text-teal-800"></p>
+                      <p id="a4-pix-key" class="text-[10px] text-slate-600 truncate"></p>
+                      <p class="text-[9px] text-slate-400">Escaneie com o app do seu banco para pagar na hora.</p>
+                    </div>
+                  </div>
+                  <div id="a4-pix-spacer" class="hidden col-span-7"></div>
+
+                  <div class="col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col justify-between text-xs space-y-1">
+                    <div class="flex justify-between text-slate-600">
+                      <span>Subtotal:</span>
+                      <span id="a4-subtotal" class="font-semibold">R$ 0,00</span>
+                    </div>
+                    <div id="a4-disc-row" class="hidden flex justify-between text-emerald-700">
+                      <span>Desconto:</span>
+                      <span id="a4-discount" class="font-semibold">- R$ 0,00</span>
+                    </div>
+                    <div class="pt-2 mt-1 border-t border-slate-300 flex justify-between items-center">
+                      <span class="font-display font-extrabold text-slate-900 uppercase text-xs">Total</span>
+                      <span id="a4-total" class="font-display font-extrabold text-lg text-blue-700">R$ 0,00</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Condições e Observações -->
+                <div class="avoid-break bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-700 space-y-1">
+                  <p><strong>Pagamento:</strong> <span id="a4-payment"></span></p>
+                  <p><strong>Garantia:</strong> <span id="a4-warranty"></span></p>
+                  <div id="a4-notes-wrap" class="hidden pt-1 border-t border-slate-200 mt-1">
+                    <p class="font-bold text-slate-800">Observações Técnicas:</p>
+                    <p id="a4-notes" class="whitespace-pre-line text-slate-600"></p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Assinaturas e Rodapé -->
+              <div class="avoid-break pt-6 mt-4">
+                <div id="a4-sig-grid" class="grid grid-cols-2 gap-8 items-end">
+                  <div class="text-center">
+                    <div class="h-14 flex items-end justify-center mb-1">
+                      <img id="a4-sig-img" src="" alt="" class="hidden max-h-14 object-contain" />
+                    </div>
+                    <div class="border-t border-slate-400 pt-1">
+                      <p id="a4-sig-prof" class="text-xs font-bold text-slate-800"></p>
+                      <p id="a4-sig-prof-reg" class="text-[10px] text-slate-500">Responsável Técnico / Prestador</p>
+                    </div>
+                  </div>
+                  <div id="a4-client-sig-col" class="text-center">
+                    <div class="h-14 flex items-end justify-center mb-1">
+                      <img id="a4-client-sig-img" src="" alt="" class="hidden max-h-14 object-contain" />
+                    </div>
+                    <div class="border-t border-slate-400 pt-1">
+                      <p id="a4-sig-client" class="text-xs font-bold text-slate-800">Aceite do Cliente</p>
+                      <p id="a4-sig-client-role" class="text-[10px] text-slate-500">Cliente / Responsável</p>
+                      <p id="a4-sig-client-ts" class="text-[9px] text-slate-400 mt-0.5">Data: ____/____/________</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-4 pt-2 border-t border-slate-100 text-center text-[10px] text-slate-400">
+                  Gerado gratuitamente em <strong class="text-slate-600">www.captecheng.com</strong> — Plataforma de Engenharia e Orçamentos
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- ABA 2: SUPER CALCULADORA DE ENGENHARIA (6 MÓDULOS COMPLETOS)              -->
+    <!-- ========================================================================= -->
+    <section id="view-calculadora" class="top-view hidden space-y-5">
+      <!-- Cabeçalho da Calculadora + Seletor dos 6 Módulos -->
+      <div class="bg-[#0F172A] text-white rounded-2xl p-5 shadow-md">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400">
+              <i data-lucide="compass" class="w-4 h-4"></i> Engenharia de Campo & Projetos
+            </span>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold mt-0.5">Super Calculadora Técnica CapTechEng</h2>
+          </div>
+          <span class="text-xs text-slate-300 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 self-start">
+            Todos os resultados podem ser enviados no ZAP ou lançados direto no Orçamento!
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          <button onclick="switchCalcModule('gas')" data-cmod="gas" class="calc-mod-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold border transition">
+            <i data-lucide="flame" class="w-4 h-4"></i> Gás & GLP
+          </button>
+          <button onclick="switchCalcModule('eletrica')" data-cmod="eletrica" class="calc-mod-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold border transition">
+            <i data-lucide="zap" class="w-4 h-4"></i> Elétrica
+          </button>
+          <button onclick="switchCalcModule('hvac')" data-cmod="hvac" class="calc-mod-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold border transition">
+            <i data-lucide="wind" class="w-4 h-4"></i> HVAC / BTU
+          </button>
+          <button onclick="switchCalcModule('hidraulica')" data-cmod="hidraulica" class="calc-mod-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold border transition">
+            <i data-lucide="droplets" class="w-4 h-4"></i> Hidráulica
+          </button>
+          <button onclick="switchCalcModule('obras')" data-cmod="obras" class="calc-mod-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold border transition">
+            <i data-lucide="brick-wall" class="w-4 h-4"></i> Obras & Civil
+          </button>
+          <button onclick="switchCalcModule('mecanica')" data-cmod="mecanica" class="calc-mod-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold border transition">
+            <i data-lucide="cog" class="w-4 h-4"></i> Mecânica
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== MÓDULO 1: CENTRAL DE GÁS & GLP ==================== -->
+      <div id="cmod-gas" class="calc-panel space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+          <!-- 1.1 Conversor Simultâneo de Pressão -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center"><i data-lucide="gauge" class="w-4 h-4"></i></span>
+                1. Conversor Simultâneo de Pressão
+              </h3>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-500">Tempo Real</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div><label class="text-[11px] font-bold text-slate-600">bar</label><input type="number" step="any" id="p-bar" value="1" oninput="convertPressure('bar')" class="w-full mt-1 text-sm font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" /></div>
+              <div><label class="text-[11px] font-bold text-slate-600">psi</label><input type="number" step="any" id="p-psi" oninput="convertPressure('psi')" class="w-full mt-1 text-sm font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" /></div>
+              <div><label class="text-[11px] font-bold text-slate-600">kPa</label><input type="number" step="any" id="p-kpa" oninput="convertPressure('kpa')" class="w-full mt-1 text-sm font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" /></div>
+              <div><label class="text-[11px] font-bold text-slate-600">kgf/cm²</label><input type="number" step="any" id="p-kgf" oninput="convertPressure('kgf')" class="w-full mt-1 text-sm font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" /></div>
+              <div><label class="text-[11px] font-bold text-slate-600">mmca</label><input type="number" step="any" id="p-mmca" oninput="convertPressure('mmca')" class="w-full mt-1 text-sm font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" /></div>
+              <div><label class="text-[11px] font-bold text-slate-600">mbar</label><input type="number" step="any" id="p-mbar" oninput="convertPressure('mbar')" class="w-full mt-1 text-sm font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" /></div>
+            </div>
+            <div class="formula-box rounded-xl p-2.5 text-[11px]">1 bar = 14,5038 psi = 100 kPa = 1,01972 kgf/cm² = 10.197,2 mmca = 1.000 mbar</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="copyReport(getPressureReport())" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Copiar Laudo</button>
+              <button onclick="zapReport(getPressureReport())" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Enviar no ZAP</button>
+              <button onclick="pushToQuoteNote(getPressureReport())" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">Lançar no Orçamento</button>
+            </div>
+          </div>
+
+          <!-- 1.2 Equação Fundamental P = F / A -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+            <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center"><i data-lucide="scale" class="w-4 h-4"></i></span>
+              2. Equação Fundamental (P = F / A)
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="col-span-2">
+                <label class="text-[11px] font-bold text-slate-600">O que deseja calcular?</label>
+                <select id="pfa-mode" onchange="calcPFA()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                  <option value="P">Calcular Pressão (P = F / A)</option>
+                  <option value="F">Calcular Força (F = P × A)</option>
+                  <option value="A">Calcular Área (A = F / P)</option>
+                </select>
+              </div>
+              <div id="pfa-f-wrap">
+                <label class="text-[11px] font-bold text-slate-600">Força (N)</label>
+                <input type="number" step="any" id="pfa-f" value="500" oninput="calcPFA()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" />
+              </div>
+              <div id="pfa-p-wrap" class="hidden">
+                <label class="text-[11px] font-bold text-slate-600">Pressão (bar)</label>
+                <input type="number" step="any" id="pfa-p" value="2" oninput="calcPFA()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" />
+              </div>
+              <div id="pfa-a-wrap">
+                <label class="text-[11px] font-bold text-slate-600">Entrada de Área / Diâmetro</label>
+                <div class="flex gap-1 mt-1">
+                  <input type="number" step="any" id="pfa-a-val" value="50" oninput="calcPFA()" class="w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-2" />
+                  <select id="pfa-a-unit" onchange="calcPFA()" class="text-[11px] font-bold bg-slate-100 border border-slate-200 rounded-lg px-1.5">
+                    <option value="d_mm">Ø mm</option>
+                    <option value="d_pol">Ø pol</option>
+                    <option value="cm2">cm²</option>
+                    <option value="m2">m²</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div id="pfa-result" class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-slate-800 space-y-1"></div>
+            <div class="formula-box rounded-xl p-2.5 text-[11px]">P = F / A &nbsp;|&nbsp; A = π · r² = (π · D²) / 4</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="copyReport(lastReports.pfa)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Copiar Laudo</button>
+              <button onclick="zapReport(lastReports.pfa)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Enviar no ZAP</button>
+              <button onclick="pushToQuoteNote(lastReports.pfa)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">Lançar no Orçamento</button>
+            </div>
+          </div>
+
+          <!-- 1.3 Teste de Estanqueidade & Gay-Lussac -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+            <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i data-lucide="thermometer" class="w-4 h-4"></i></span>
+              3. Teste de Estanqueidade (Lei de Gay-Lussac)
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-[11px] font-bold text-slate-600">Pressão Inicial P1 (bar)</label><input type="number" step="any" id="gl-p1" value="1.5" oninput="calcGayLussac()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+              <div><label class="text-[11px] font-bold text-slate-600">Temp. Inicial T1 (°C)</label><input type="number" step="any" id="gl-t1" value="28" oninput="calcGayLussac()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+              <div><label class="text-[11px] font-bold text-slate-600">Pressão Final P2 (bar)</label><input type="number" step="any" id="gl-p2" value="1.44" oninput="calcGayLussac()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+              <div><label class="text-[11px] font-bold text-slate-600">Temp. Final T2 (°C)</label><input type="number" step="any" id="gl-t2" value="21" oninput="calcGayLussac()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+            </div>
+            <div id="gl-result" class="rounded-xl p-3.5 text-xs border space-y-1"></div>
+            <div class="formula-box rounded-xl p-2.5 text-[11px]">P2_esp(abs) = (P1 + 1,01325) × (T2 + 273,15) / (T1 + 273,15)</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="copyReport(lastReports.gl)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Copiar Laudo</button>
+              <button onclick="zapReport(lastReports.gl)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Enviar no ZAP</button>
+              <button onclick="pushToQuoteNote(lastReports.gl)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">Lançar no Orçamento</button>
+            </div>
+          </div>
+
+          <!-- 1.4 Dimensionamento de Central GLP (P45 / P190) -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+            <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center"><i data-lucide="cylinder" class="w-4 h-4"></i></span>
+              4. Dimensionamento de Central GLP (P45 / P190)
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-[11px] font-bold text-slate-600">Potência Térmica Total</label>
+                <div class="flex gap-1 mt-1">
+                  <input type="number" step="any" id="glp-pot" value="45000" oninput="calcCentralGLP()" class="w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-2" />
+                  <select id="glp-pot-unit" onchange="calcCentralGLP()" class="text-[11px] font-bold bg-slate-100 border border-slate-200 rounded-lg px-1.5">
+                    <option value="kcal">kcal/h</option>
+                    <option value="kw">kW</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-slate-600">Cilindro</label>
+                <select id="glp-cyl" onchange="calcCentralGLP()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2">
+                  <option value="P45">P45 (45 kg | ~1,0 kg/h)</option>
+                  <option value="P190">P190 (190 kg | ~3,5 kg/h)</option>
+                </select>
+              </div>
+              <div><label class="text-[11px] font-bold text-slate-600">Cilindros Ativos na Bateria</label><input type="number" min="1" id="glp-qty" value="4" oninput="calcCentralGLP()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+              <div><label class="text-[11px] font-bold text-slate-600">Uso Médio (horas/dia)</label><input type="number" step="0.5" min="0.5" id="glp-hours" value="4" oninput="calcCentralGLP()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+            </div>
+            <div id="glp-result" class="rounded-xl p-3.5 text-xs border space-y-1"></div>
+            <div class="formula-box rounded-xl p-2.5 text-[11px]">Demanda (kg/h) = Potência(kcal/h) / 11.800 &nbsp;|&nbsp; Taxa Vap.: P45 ≈ 1,0 kg/h, P190 ≈ 3,5 kg/h</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="copyReport(lastReports.glp)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Copiar Laudo</button>
+              <button onclick="zapReport(lastReports.glp)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Enviar no ZAP</button>
+              <button onclick="pushToQuoteNote(lastReports.glp)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">Lançar no Orçamento</button>
+            </div>
+          </div>
+
+          <!-- 1.5 Perda de Carga em Tubulação de Gás (Fórmula de Renouard) -->
+          <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+            <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-red-100 text-red-700 flex items-center justify-center"><i data-lucide="activity" class="w-4 h-4"></i></span>
+              5. Perda de Carga em Tubulação de Gás — Fórmula de Renouard (NBR 15526 / NBR 13523)
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div>
+                <label class="text-[11px] font-bold text-slate-600">Tipo de Gás</label>
+                <select id="ren-gas" onchange="calcRenouard()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-2">
+                  <option value="GLP">GLP (d = 1,8)</option>
+                  <option value="GN">Gás Natural (d = 0,6)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-slate-600">Potência ou Vazão</label>
+                <div class="flex gap-1 mt-1">
+                  <input type="number" step="any" id="ren-load" value="35000" oninput="calcRenouard()" class="w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-2" />
+                  <select id="ren-load-unit" onchange="calcRenouard()" class="text-[10px] font-bold bg-slate-100 border border-slate-200 rounded-lg px-1">
+                    <option value="kcal">kcal/h</option>
+                    <option value="m3h">m³/h</option>
+                  </select>
+                </div>
+              </div>
+              <div><label class="text-[11px] font-bold text-slate-600">Comp. Equiv. L (m)</label><input type="number" step="any" id="ren-l" value="25" oninput="calcRenouard()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+              <div><label class="text-[11px] font-bold text-slate-600">Diâm. Interno D (mm)</label><input type="number" step="any" id="ren-d" value="20" oninput="calcRenouard()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+              <div><label class="text-[11px] font-bold text-slate-600">Pressão Entrada (mbar)</label><input type="number" step="any" id="ren-p1" value="28" oninput="calcRenouard()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+            </div>
+            <div id="ren-result" class="rounded-xl p-4 text-xs border space-y-1.5"></div>
+            <div class="formula-box rounded-xl p-2.5 text-[11px]">Baixa Pressão: ΔP(mbar) = 23200 · d · L · Q^1,82 · D^-4,82 &nbsp;|&nbsp; Média Pressão: P1² - P2² = 48,6 · d · L · Q^1,82 · D^-4,82 &nbsp;|&nbsp; v = 354·Q / (D²·P_abs)</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="copyReport(lastReports.ren)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Copiar Laudo</button>
+              <button onclick="zapReport(lastReports.ren)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Enviar no ZAP</button>
+              <button onclick="pushToQuoteNote(lastReports.ren)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">Lançar no Orçamento</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ==================== MÓDULO 2: ELÉTRICA INDUSTRIAL & RESIDENCIAL ==================== -->
+      <div id="cmod-eletrica" class="calc-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <h3 class="font-display font-bold text-base text-slate-900">1. Dimensionamento de Condutor, Disjuntor e Queda de Tensão</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="text-[11px] font-bold text-slate-600">Tensão (V)</label>
+              <select id="el-v" onchange="calcEletrica()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-2">
+                <option value="127">127 V</option>
+                <option value="220" selected>220 V</option>
+                <option value="380">380 V</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600">Sistema</label>
+              <select id="el-sys" onchange="calcEletrica()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-2">
+                <option value="mono">Monofásico</option>
+                <option value="bi">Bifásico</option>
+                <option value="tri">Trifásico (√3)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600">Material</label>
+              <select id="el-mat" onchange="calcEletrica()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-2">
+                <option value="0.0172">Cobre (ρ=0,0172)</option>
+                <option value="0.0282">Alumínio (ρ=0,0282)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600">Carga</label>
+              <div class="flex gap-1 mt-1">
+                <input type="number" step="any" id="el-val" value="5500" oninput="calcEletrica()" class="w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-2" />
+                <select id="el-unit" onchange="calcEletrica()" class="text-[11px] font-bold bg-slate-100 border border-slate-200 rounded-lg px-1">
+                  <option value="W">W</option>
+                  <option value="CV">CV</option>
+                  <option value="A">A</option>
+                </select>
+              </div>
+            </div>
+            <div><label class="text-[11px] font-bold text-slate-600">Fator Pot. (cos φ)</label><input type="number" step="0.05" min="0.5" max="1" id="el-fp" value="0.95" oninput="calcEletrica()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+            <div><label class="text-[11px] font-bold text-slate-600">Distância (m)</label><input type="number" step="any" id="el-dist" value="25" oninput="calcEletrica()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+          </div>
+          <div id="el-result" class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs space-y-1"></div>
+          <div class="formula-box rounded-xl p-2.5 text-[11px]">I = P / (V · cosφ [· √3]) &nbsp;|&nbsp; ΔV = (k · ρ · L · I) / S &nbsp;(k=2 Mono/Bi, k=√3 Tri)</div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyReport(lastReports.el)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Copiar Laudo</button>
+            <button onclick="zapReport(lastReports.el)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Enviar no ZAP</button>
+            <button onclick="pushToQuoteNote(lastReports.el)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">Lançar no Orçamento</button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <h3 class="font-display font-bold text-base text-slate-900">2. Calculadora de Consumo Elétrico (kWh e R$)</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-[11px] font-bold text-slate-600">Potência (W)</label><input type="number" id="kwh-w" value="1500" oninput="calcKwh()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+            <div><label class="text-[11px] font-bold text-slate-600">Horas por dia</label><input type="number" step="0.5" id="kwh-h" value="4" oninput="calcKwh()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+            <div><label class="text-[11px] font-bold text-slate-600">Dias no mês</label><input type="number" id="kwh-d" value="30" oninput="calcKwh()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+            <div><label class="text-[11px] font-bold text-slate-600">Tarifa (R$/kWh)</label><input type="number" step="0.01" id="kwh-tar" value="0.92" oninput="calcKwh()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+          </div>
+          <div id="kwh-result" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs space-y-1"></div>
+          <div class="formula-box rounded-xl p-2.5 text-[11px]">Consumo (kWh) = (Potência(W) × Horas × Dias) / 1000</div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyReport(lastReports.kwh)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Copiar Laudo</button>
+            <button onclick="zapReport(lastReports.kwh)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Enviar no ZAP</button>
+            <button onclick="pushToQuoteNote(lastReports.kwh)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">Lançar no Orçamento</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MÓDULO 3: REFRIGERAÇÃO & HVAC ==================== -->
+      <div id="cmod-hvac" class="calc-panel hidden">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4 max-w-3xl">
+          <h3 class="font-display font-bold text-base text-slate-900">Cálculo de Carga Térmica (BTU/h) + Comparativo Inverter</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div><label class="text-[11px] font-bold text-slate-600">Área (m²)</label><input type="number" id="hvac-area" value="20" oninput="calcHVAC()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600">Exposição Solar</label>
+              <select id="hvac-sun" onchange="calcHVAC()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-2">
+                <option value="600">Baixa / Manhã (600)</option>
+                <option value="800" selected>Alta / Tarde (800)</option>
+              </select>
+            </div>
+            <div><label class="text-[11px] font-bold text-slate-600">Nº Pessoas</label><input type="number" min="1" id="hvac-ppl" value="2" oninput="calcHVAC()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+            <div><label class="text-[11px] font-bold text-slate-600">Eletrônicos</label><input type="number" min="0" id="hvac-eq" value="2" oninput="calcHVAC()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input type="checkbox" id="hvac-high" onchange="calcHVAC()" class="rounded border-slate-300" />
+            Pé-direito acima de 3 metros (+15% carga térmica)
+          </label>
+          <div id="hvac-result" class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs space-y-1"></div>
+          <div class="formula-box rounded-xl p-2.5 text-[11px]">BTU = (Área × FatorSolar) + ((Pessoas - 1) × FatorSolar) + (Eletrônicos × 600)</div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyReport(lastReports.hvac)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Copiar Laudo</button>
+            <button onclick="zapReport(lastReports.hvac)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Enviar no ZAP</button>
+            <button onclick="pushToQuoteNote(lastReports.hvac)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">Lançar no Orçamento</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MÓDULO 4: HIDRÁULICA & BOMBAS ==================== -->
+      <div id="cmod-hidraulica" class="calc-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <h3 class="font-display font-bold text-base text-slate-900">1. Escoamento & Número de Reynolds (Água 20°C)</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] font-bold text-slate-600">Vazão</label>
+              <div class="flex gap-1 mt-1">
+                <input type="number" step="any" id="hid-q" value="60" oninput="calcReynolds()" class="w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-2" />
+                <select id="hid-qunit" onchange="calcReynolds()" class="text-[11px] font-bold bg-slate-100 border border-slate-200 rounded-lg px-1.5">
+                  <option value="lmin">L/min</option>
+                  <option value="m3h">m³/h</option>
+                </select>
+              </div>
+            </div>
+            <div><label class="text-[11px] font-bold text-slate-600">Diâmetro Interno (mm)</label><input type="number" step="any" id="hid-d" value="25" oninput="calcReynolds()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+          </div>
+          <div id="hid-result" class="rounded-xl p-3.5 text-xs border space-y-1"></div>
+          <div class="formula-box rounded-xl p-2.5 text-[11px]">v = Q / A &nbsp;|&nbsp; Re = (v · D) / ν &nbsp;(ν = 1,004×10⁻⁶ m²/s)</div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyReport(lastReports.hid)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Copiar Laudo</button>
+            <button onclick="zapReport(lastReports.hid)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Enviar no ZAP</button>
+            <button onclick="pushToQuoteNote(lastReports.hid)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">Lançar no Orçamento</button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <h3 class="font-display font-bold text-base text-slate-900">2. Potência de Bomba Hidráulica</h3>
+          <div class="grid grid-cols-3 gap-3">
+            <div><label class="text-[11px] font-bold text-slate-600">Vazão (m³/h)</label><input type="number" step="any" id="pump-q" value="8" oninput="calcPump()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-2" /></div>
+            <div><label class="text-[11px] font-bold text-slate-600">Altura (mca)</label><input type="number" step="any" id="pump-h" value="25" oninput="calcPump()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-2" /></div>
+            <div><label class="text-[11px] font-bold text-slate-600">Rendimento (%)</label><input type="number" step="1" min="10" max="100" id="pump-eff" value="65" oninput="calcPump()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-2" /></div>
+          </div>
+          <div id="pump-result" class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs space-y-1"></div>
+          <div class="formula-box rounded-xl p-2.5 text-[11px]">P(CV) = (Q(m³/h) × H(mca)) / (270 × η) &nbsp;|&nbsp; P(kW) = P(CV) × 0,7355</div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyReport(lastReports.pump)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Copiar Laudo</button>
+            <button onclick="zapReport(lastReports.pump)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Enviar no ZAP</button>
+            <button onclick="pushToQuoteNote(lastReports.pump)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">Lançar no Orçamento</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MÓDULO 5: OBRAS, CIVIL & CARPINTARIA ==================== -->
+      <div id="cmod-obras" class="calc-panel hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Pisos -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <h3 class="font-display font-bold text-sm text-slate-900">1. Pisos, Revestimentos & Madeira</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="text-[10px] font-bold text-slate-600">Área (m²)</label><input type="number" id="ob-area" value="35" oninput="calcObras()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5" /></div>
+            <div><label class="text-[10px] font-bold text-slate-600">Perda (%)</label><input type="number" id="ob-loss" value="10" oninput="calcObras()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5" /></div>
+            <div><label class="text-[10px] font-bold text-slate-600">Peça Larg. (cm)</label><input type="number" id="ob-pw" value="60" oninput="calcObras()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5" /></div>
+            <div><label class="text-[10px] font-bold text-slate-600">Peça Comp. (cm)</label><input type="number" id="ob-pl" value="60" oninput="calcObras()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5" /></div>
+            <div class="col-span-2"><label class="text-[10px] font-bold text-slate-600">Peças por Caixa (opcional)</label><input type="number" id="ob-box" value="4" oninput="calcObras()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5" /></div>
+          </div>
+          <div id="ob-piso-res" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1"></div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="copyReport(lastReports.piso)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">Copiar</button>
+            <button onclick="zapReport(lastReports.piso)" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">ZAP</button>
+            <button onclick="pushToQuoteNote(lastReports.piso)" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">Orçamento</button>
+          </div>
+        </div>
+
+        <!-- Pintura -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <h3 class="font-display font-bold text-sm text-slate-900">2. Cálculo de Pintura (Latas 18L / 3,6L)</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="col-span-2"><label class="text-[10px] font-bold text-slate-600">Área Total (m²)</label><input type="number" id="pt-area" value="120" oninput="calcObras()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5" /></div>
+            <div><label class="text-[10px] font-bold text-slate-600">Demãos</label><input type="number" id="pt-coats" value="2" oninput="calcObras()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5" /></div>
+            <div><label class="text-[10px] font-bold text-slate-600">Rendimento (m²/L)</label><input type="number" id="pt-yield" value="10" oninput="calcObras()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5" /></div>
+          </div>
+          <div id="ob-pint-res" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1"></div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="copyReport(lastReports.pint)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">Copiar</button>
+            <button onclick="zapReport(lastReports.pint)" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">ZAP</button>
+            <button onclick="pushToQuoteNote(lastReports.pint)" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">Orçamento</button>
+          </div>
+        </div>
+
+        <!-- Concreto -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <h3 class="font-display font-bold text-sm text-slate-900">3. Concreto & Argamassa</h3>
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="text-[10px] font-bold text-slate-600">Comp. (m)</label><input type="number" step="any" id="cc-l" value="5" oninput="calcObras()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5" /></div>
+            <div><label class="text-[10px] font-bold text-slate-600">Larg. (m)</label><input type="number" step="any" id="cc-w" value="4" oninput="calcObras()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5" /></div>
+            <div><label class="text-[10px] font-bold text-slate-600">Esp. (cm)</label><input type="number" step="any" id="cc-h" value="10" oninput="calcObras()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5" /></div>
+            <div class="col-span-3">
+              <label class="text-[10px] font-bold text-slate-600">Traço</label>
+              <select id="cc-mix" onchange="calcObras()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5">
+                <option value="estrutural">Estrutural 1:2:3 (7 sacos/m³)</option>
+                <option value="contrapiso">Contrapiso 1:4 (5,5 sacos/m³)</option>
+                <option value="assentamento">Assentamento 1:6 (4 sacos/m³)</option>
+              </select>
+            </div>
+          </div>
+          <div id="ob-conc-res" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1"></div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="copyReport(lastReports.conc)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">Copiar</button>
+            <button onclick="zapReport(lastReports.conc)" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">ZAP</button>
+            <button onclick="pushToQuoteNote(lastReports.conc)" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">Orçamento</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MÓDULO 6: MECÂNICA & TORQUE ==================== -->
+      <div id="cmod-mecanica" class="calc-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <h3 class="font-display font-bold text-base text-slate-900">1. Torque (T = F · d) & Potência Rotativa</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="text-[11px] font-bold text-slate-600">Força</label>
+              <div class="flex gap-1 mt-1">
+                <input type="number" step="any" id="mec-f" value="200" oninput="calcMecanica()" class="w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-2" />
+                <select id="mec-fu" onchange="calcMecanica()" class="text-[11px] font-bold bg-slate-100 border border-slate-200 rounded-lg px-1"><option value="N">N</option><option value="kgf">kgf</option></select>
+              </div>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600">Braço (d)</label>
+              <div class="flex gap-1 mt-1">
+                <input type="number" step="any" id="mec-d" value="0.5" oninput="calcMecanica()" class="w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-2" />
+                <select id="mec-du" onchange="calcMecanica()" class="text-[11px] font-bold bg-slate-100 border border-slate-200 rounded-lg px-1"><option value="m">m</option><option value="cm">cm</option></select>
+              </div>
+            </div>
+            <div><label class="text-[11px] font-bold text-slate-600">Rotação (RPM)</label><input type="number" step="any" id="mec-rpm" value="1750" oninput="calcMecanica()" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-2" /></div>
+          </div>
+          <div id="mec-result" class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs space-y-1"></div>
+          <div class="formula-box rounded-xl p-2.5 text-[11px]">T = F · d &nbsp;|&nbsp; P(kW) = (T(N·m) × RPM) / 9549 &nbsp;|&nbsp; P(CV) = P(kW) / 0,7355</div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyReport(lastReports.mec)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Copiar Laudo</button>
+            <button onclick="zapReport(lastReports.mec)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Enviar no ZAP</button>
+            <button onclick="pushToQuoteNote(lastReports.mec)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">Lançar no Orçamento</button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <h3 class="font-display font-bold text-base text-slate-900">2. Conversor Simultâneo de Torque</h3>
+          <div class="grid grid-cols-3 gap-3">
+            <div><label class="text-[11px] font-bold text-slate-600">N·m</label><input type="number" step="any" id="tq-nm" value="100" oninput="convertTorque('nm')" class="w-full mt-1 text-sm font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+            <div><label class="text-[11px] font-bold text-slate-600">kgf·m</label><input type="number" step="any" id="tq-kgfm" oninput="convertTorque('kgfm')" class="w-full mt-1 text-sm font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+            <div><label class="text-[11px] font-bold text-slate-600">lb·ft</label><input type="number" step="any" id="tq-lbft" oninput="convertTorque('lbft')" class="w-full mt-1 text-sm font-bold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2" /></div>
+          </div>
+          <div class="formula-box rounded-xl p-2.5 text-[11px]">1 N·m = 0,101972 kgf·m = 0,737562 lb·ft</div>
+        </div>
+      </div>
+
+      <!-- GOOGLE ADSENSE: SLOT 2 (IN-CONTENT INTERMEDIÁRIO) -->
+      <div class="adsense-slot no-print pt-2">
+        <!-- GOOGLE ADSENSE - BANNER INTERMEDIÁRIO IN-CONTENT (Responsivo)
+             Cole aqui o seu bloco <ins class="adsbygoogle" ...></ins> -->
+        <div class="w-full min-h-[90px] bg-slate-100 border border-dashed border-slate-300 rounded-xl flex items-center justify-between px-4 py-3 text-slate-400">
+          <div class="flex items-center gap-2 text-xs">
+            <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-500 font-bold text-[10px] uppercase">Publicidade</span>
+            <span>Espaço reservado Google AdSense — Banner In-Content (captecheng.com)</span>
+          </div>
+          <span class="text-[10px] font-mono">AD-SLOT-MID</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- ABA 3: MANUAL & FÓRMULAS TÉCNICAS (EDITORIAL SEO / ADSENSE)               -->
+    <!-- ========================================================================= -->
+    <section id="view-manual" class="top-view hidden space-y-6 max-w-5xl mx-auto">
+      <div class="bg-[#0F172A] text-white rounded-2xl p-6 sm:p-8 shadow-md">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Biblioteca Técnica CapTechEng</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Manual de Engenharia, Normas e Precificação</h2>
+        <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+          Conteúdo técnico de referência desenvolvido para engenheiros, projetistas, técnicos de gás, eletricistas e profissionais autônomos aplicarem com segurança em campo.
+        </p>
+      </div>
+
+      <article class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
+        <h3 class="font-display text-lg font-extrabold text-slate-900">1. Equação de Renouard e Teste de Estanqueidade Térmica em Centrais de Gás GLP</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          No dimensionamento de redes de distribuição interna de gases combustíveis (conforme <strong>ABNT NBR 15526</strong> e <strong>NBR 13523</strong>), a <strong>Fórmula de Renouard</strong> é o padrão da engenharia para calcular a perda de carga (ΔP) em tubulações de cobre, aço ou PEX. Para redes em baixa pressão (até 75 mbar), utiliza-se <em>ΔP = 23.200 · d · L · Q^1,82 · D^-4,82</em>, garantindo que a velocidade do gás não ultrapasse 20 m/s e que a queda de pressão mantenha o funcionamento estável dos queimadores.
+        </p>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Já no <strong>Teste de Estanqueidade</strong>, quedas aparentes no manômetro nem sempre significam vazamento: se o teste inicia sob sol forte (ex.: 30°C) e termina ao entardecer (ex.: 20°C), a contração térmica do ar ou nitrogênio reduz a pressão segundo a <strong>Lei de Gay-Lussac</strong> (<em>P1/T1 = P2/T2</em> em pressão absoluta e temperatura em Kelvin). A calculadora da CapTechEng compensa essa variação automaticamente para evitar falsos alarmes.
+        </p>
+      </article>
+
+      <article class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
+        <h3 class="font-display text-lg font-extrabold text-slate-900">2. Dimensionamento de Cabos e Queda de Tensão pela NBR 5410</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Escolher um condutor apenas pela corrente nominal (ampacidade) é um dos erros mais comuns em instalações residenciais e industriais. Em circuitos longos, a resistência elétrica do cobre (ρ = 0,0172 Ω·mm²/m) ou alumínio (ρ = 0,0282 Ω·mm²/m) provoca <strong>queda de tensão (ΔV)</strong>, causando aquecimento, perda de rendimento de motores e desarmes indevidos. A <strong>NBR 5410</strong> recomenda limite prático de <strong>4%</strong> em circuitos terminais alimentados a partir de quadro de distribuição.
+        </p>
+      </article>
+
+      <article class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
+        <h3 class="font-display text-lg font-extrabold text-slate-900">3. Como Calcular BTU/h Corretamente e Economizar Energia</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Subdimensionar um aparelho de ar-condicionado faz o compressor trabalhar em carga máxima continuamente, elevando a conta de luz e reduzindo a vida útil do equipamento. A regra prática considera <strong>600 BTU/h por m²</strong> para ambientes sombreados (sol da manhã) e <strong>800 BTU/h por m²</strong> para incidência solar intensa (sol da tarde), somando carga adicional por pessoa extra e equipamentos eletrônicos. Equipamentos com tecnologia <strong>Inverter</strong> modulam a rotação do compressor e podem gerar economia média de 35% a 40% em relação aos modelos convencionais (On/Off).
+        </p>
+      </article>
+
+      <article class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
+        <h3 class="font-display text-lg font-extrabold text-slate-900">4. Guia de Precificação para Autônomos: Margem Real sem Prejuízo</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Muitos profissionais confundem <strong>faturamento bruto</strong> com <strong>lucro líquido</strong>. Antes de enviar um orçamento no WhatsApp, desconte sempre: custo real dos materiais, combustível/deslocamento, alimentação, diária de ajudante e desgaste de ferramentas. Utilize o painel privado <strong>Raio-X do Lucro Real</strong> na Aba 1 para garantir uma margem líquida saudável (idealmente acima de 35%) e apresentar uma proposta profissional em PDF com QR Code Pix que aumenta drasticamente a taxa de aprovação.
+        </p>
+      </article>
+    </section>
+
+  </main>
+
+  <!-- ==================== GOOGLE ADSENSE: SLOT 3 (BANNER RODAPÉ) ==================== -->
+  <div class="adsense-slot no-print max-w-[1600px] w-full mx-auto px-3 sm:px-6 pb-4">
+    <!-- GOOGLE ADSENSE - BANNER RODAPÉ RESPONSIVO
+         Cole abaixo o seu bloco <ins class="adsbygoogle" ...></ins> -->
+    <div class="w-full min-h-[72px] bg-slate-100 border border-dashed border-slate-300 rounded-xl flex items-center justify-between px-4 py-2 text-slate-400">
+      <div class="flex items-center gap-2 text-xs">
+        <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-500 font-bold text-[10px] uppercase">Publicidade</span>
+        <span>Espaço reservado Google AdSense — Banner Rodapé (captecheng.com)</span>
+      </div>
+      <span class="text-[10px] font-mono">AD-SLOT-FOOTER</span>
+    </div>
+  </div>
+
+  <!-- ==================== RODAPÉ INSTITUCIONAL (LGPD / ADSENSE) ==================== -->
+  <footer class="no-print bg-[#0F172A] text-slate-400 border-t border-slate-800 mt-auto">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>
+        <p class="font-display font-bold text-white">CapTech<span class="text-amber-400">Eng</span> — www.captecheng.com</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">© 2026 CapTechEng. Plataforma 100% gratuita para engenheiros, técnicos e autônomos.</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-4 font-semibold">
+        <button onclick="openLegalModal('sobre')" class="hover:text-white transition">Sobre a CapTechEng</button>
+        <button onclick="openLegalModal('privacidade')" class="hover:text-white transition">Política de Privacidade (LGPD/AdSense)</button>
+        <button onclick="openLegalModal('termos')" class="hover:text-white transition">Termos de Uso</button>
+        <button onclick="openLegalModal('contato')" class="hover:text-white transition">Contato</button>
+      </div>
+  <!-- ==================== MODAL: ASSINATURA DO CLIENTE EM TELA DESTAQUE ==================== -->
+  <div id="client-sig-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
+      <div class="bg-[#0F172A] text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-display font-bold text-sm flex items-center gap-2"><i data-lucide="pen-tool" class="w-4 h-4 text-amber-400"></i> Assinatura do Cliente / Responsável</h3>
+        <button onclick="closeModal('client-sig-modal')" class="p-1 hover:bg-slate-800 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p class="text-xs text-slate-600">Peça ao cliente ou responsável para assinar com o dedo no quadro abaixo:</p>
+        <div class="border-2 border-dashed border-blue-300 rounded-xl bg-slate-50 overflow-hidden">
+          <canvas id="modal-client-sig-pad" class="w-full h-56 block" style="touch-action:none;cursor:crosshair;"></canvas>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="clearModalClientSig()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Limpar Quadro</button>
+          <button onclick="confirmModalClientSig()" class="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">Confirmar Assinatura</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PÁGINAS LEGAIS (ADSENSE / LGPD) ==================== -->
+  <div id="legal-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] shadow-2xl overflow-hidden flex flex-col">
+      <div class="bg-[#0F172A] text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="legal-title" class="font-display font-bold text-sm">Informações</h3>
+        <button onclick="closeModal('legal-modal')" class="p-1 hover:bg-slate-800 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="legal-body" class="p-5 overflow-y-auto text-xs text-slate-700 leading-relaxed space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="no-print fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== JAVASCRIPT COMPLETO ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CATÁLOGO DE 9 PROFISSÕES
+    // =========================================================================
+    const CATALOG = {
+      'Central de Gás & GLP': [
+        { desc: 'Teste de Estanqueidade com Laudo Técnico (NBR 15526)', unit: 'vb', price: 320, cost: 30 },
+        { desc: 'Instalação de Central GLP P45 / P190 com Regulador 1º Estágio', unit: 'vb', price: 850, cost: 280 },
+        { desc: 'Troca de Mangueira Flexível Metálica + Regulador de Pressão', unit: 'un', price: 180, cost: 75 },
+        { desc: 'Conversão de Fogão / Cooktop (GLP para GN ou vice-versa)', unit: 'un', price: 240, cost: 40 },
+        { desc: 'Tubulação de Cobre Classe A com Solda Prata (por metro)', unit: 'm', price: 145, cost: 65 }
+      ],
+      'Elétrica': [
+        { desc: 'Instalação de Chuveiro Elétrico + Revisão de Circuito', unit: 'un', price: 150, cost: 15 },
+        { desc: 'Montagem / Substituição de Quadro de Distribuição (QDC)', unit: 'un', price: 520, cost: 60 },
+        { desc: 'Instalação de Ponto de Tomada ou Interruptor Completo', unit: 'un', price: 65, cost: 10 },
+        { desc: 'Passagem de Circuito Independente 220V (Ar / Forno)', unit: 'vb', price: 310, cost: 80 },
+        { desc: 'Instalação de Luminária LED / Ventilador de Teto', unit: 'un', price: 120, cost: 10 }
+      ],
+      'Hidráulica': [
+        { desc: 'Caça-Vazamento e Reparo em Tubulação', unit: 'vb', price: 260, cost: 40 },
+        { desc: 'Instalação de Vaso Sanitário com Caixa Acoplada', unit: 'un', price: 220, cost: 25 },
+        { desc: 'Limpeza e Higienização de Caixa d\'Água (até 1000L)', unit: 'un', price: 250, cost: 30 },
+        { desc: 'Troca de Reparo Válvula Hydra / Registro de Gaveta', unit: 'un', price: 160, cost: 45 },
+        { desc: 'Instalação de Torneira, Sifão e Engate Flexível', unit: 'un', price: 110, cost: 15 }
+      ],
+      'Refrigeração & Ar': [
+        { desc: 'Instalação de Ar-Condicionado Split (9.000 a 12.000 BTUs)', unit: 'un', price: 580, cost: 160 },
+        { desc: 'Higienização Completa e Limpeza Química de Split', unit: 'un', price: 220, cost: 35 },
+        { desc: 'Carga de Gás Refrigerante R410A / R32 + Teste Vazamento', unit: 'vb', price: 340, cost: 110 },
+        { desc: 'Troca de Capacitor / Contatora em Condensadora', unit: 'un', price: 210, cost: 55 },
+        { desc: 'Infraestrutura de Cobre Embutida para Split (por metro)', unit: 'm', price: 160, cost: 70 }
+      ],
+      'Carpintaria': [
+        { desc: 'Instalação de Porta de Madeira Completa (Batente e Fechadura)', unit: 'un', price: 290, cost: 20 },
+        { desc: 'Fabricação de Móvel Planejado em MDF 15mm (m²)', unit: 'm²', price: 980, cost: 420 },
+        { desc: 'Troca de Dobradiças, Corrediças Telescópicas e Regulagem', unit: 'vb', price: 170, cost: 45 },
+        { desc: 'Montagem / Desmontagem de Guarda-Roupa ou Cozinha', unit: 'un', price: 250, cost: 15 },
+        { desc: 'Lixamento e Envernizamento de Deck / Pergolado', unit: 'm²', price: 85, cost: 25 }
+      ],
+      'Alvenaria/Civil': [
+        { desc: 'Assentamento de Piso Porcelanato com Rejunte', unit: 'm²', price: 78, cost: 10 },
+        { desc: 'Execução de Reboco / Emboço em Parede', unit: 'm²', price: 45, cost: 5 },
+        { desc: 'Impermeabilização de Laje / Banheiro com Manta Líquida', unit: 'm²', price: 58, cost: 18 },
+        { desc: 'Construção de Parede em Alvenaria (Bloco Cerâmico)', unit: 'm²', price: 68, cost: 10 },
+        { desc: 'Diária de Pedreiro + Ajudante para Reparos', unit: 'vb', price: 390, cost: 140 }
+      ],
+      'Pintura': [
+        { desc: 'Pintura Acrílica Interna (2 Demãos + Proteção)', unit: 'm²', price: 28, cost: 4 },
+        { desc: 'Aplicação de Massa Corrida PVA + Lixamento', unit: 'm²', price: 25, cost: 4 },
+        { desc: 'Pintura de Portão Metálico com Esmalte Sintético', unit: 'm²', price: 48, cost: 12 },
+        { desc: 'Aplicação de Textura / Grafiato em Fachada', unit: 'm²', price: 42, cost: 10 },
+        { desc: 'Tratamento de Mofo / Infiltração + Fundo Preparador', unit: 'vb', price: 220, cost: 45 }
+      ],
+      'Serralheria': [
+        { desc: 'Fabricação e Instalação de Portão Basculante em Aço', unit: 'm²', price: 490, cost: 210 },
+        { desc: 'Instalação de Motor Automatizador de Portão', unit: 'un', price: 360, cost: 40 },
+        { desc: 'Serviço de Solda Elétrica / Reforço no Local (hora)', unit: 'h', price: 135, cost: 25 },
+        { desc: 'Grade de Proteção em Metalon Galvanizado', unit: 'm²', price: 330, cost: 130 },
+        { desc: 'Troca de Cabo de Aço, Roldanas e Lubrificação', unit: 'vb', price: 240, cost: 65 }
+      ],
+      'Manutenção Geral': [
+        { desc: 'Instalação de Suporte de TV Articulado / Fixo', unit: 'un', price: 120, cost: 10 },
+        { desc: 'Instalação de Fechadura Digital / Biométrica', unit: 'un', price: 260, cost: 15 },
+        { desc: 'Vedação de Box e Pias com Silicone Antimofo', unit: 'vb', price: 115, cost: 25 },
+        { desc: 'Instalação de Prateleiras, Nichos e Cortinas (hora)', unit: 'h', price: 95, cost: 10 },
+        { desc: 'Visita Técnica / Diagnóstico Especializado', unit: 'un', price: 120, cost: 20 }
+      ]
+    };
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL
+    // =========================================================================
+    let state = {
+      docType: 'ORÇAMENTO',
+      activeCat: 'Central de Gás & GLP',
+      items: [
+        { id: 1, desc: 'Teste de Estanqueidade com Laudo Técnico (NBR 15526)', qty: 1, unit: 'vb', price: 320, cost: 30 },
+        { id: 2, desc: 'Troca de Mangueira Flexível Metálica + Regulador de Pressão', qty: 1, unit: 'un', price: 180, cost: 75 }
+      ],
+      profile: {
+        name: 'CapTechEng Serviços Técnicos',
+        spec: 'Engenharia, Central de Gás GLP e Manutenção',
+        doc: '',
+        reg: '',
+        phone: '',
+        city: 'Brasília - DF',
+        pixKey: '',
+        pixName: 'CAPTECHENG',
+        logo: '',
+        signature: ''
+      },
+      clientSig: {
+        enabled: false,
+        mode: 'screen',
+        name: '',
+        role: '',
+        dataUrl: '',
+        timestamp: ''
+      },
+      history: []
+    };
+
+    let totals = { subtotal: 0, discount: 0, total: 0, pixAmount: 0, pixPayload: '' };
+    let lastReports = { pfa: '', gl: '', glp: '', ren: '', el: '', kwh: '', hvac: '', hid: '', pump: '', piso: '', pint: '', conc: '', mec: '' };
+
+    // =========================================================================
+    // 3. INICIALIZAÇÃO
+    // =========================================================================
+    window.onload = function () {
+      loadStorage();
+      populateProfile();
+      renderCatalog();
+      renderItemsEditor();
+      initSignaturePad();
+      initClientSignaturePad();
+      switchTopTab('orcamento');
+      switchEditorTab('montar');
+      setDocType(state.docType, false);
+      renderDocument();
+      renderHistory();
+
+      // Inicializar todas as calculadoras
+      convertPressure('bar');
+      calcPFA();
+      calcGayLussac();
+      calcCentralGLP();
+      calcRenouard();
+      calcEletrica();
+      calcKwh();
+      calcHVAC();
+      calcReynolds();
+      calcPump();
+      calcObras();
+      calcMecanica();
+      convertTorque('nm');
+      switchCalcModule('gas');
+
+      lucide.createIcons();
+    };
+
+    // =========================================================================
+    // 4. STORAGE
+    // =========================================================================
+    function loadStorage() {
+      try {
+        const p = localStorage.getItem('captecheng_profile');
+        if (p) state.profile = { ...state.profile, ...JSON.parse(p) };
+        const h = localStorage.getItem('captecheng_history');
+        if (h) state.history = JSON.parse(h);
+      } catch (e) {}
+    }
+    function persistProfile() {
+      try { localStorage.setItem('captecheng_profile', JSON.stringify(state.profile)); } catch (e) {}
+    }
+    function persistHistory() {
+      try { localStorage.setItem('captecheng_history', JSON.stringify(state.history)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 5. NAVEGAÇÃO PRINCIPAL E SUB-ABAS
+    // =========================================================================
+    function switchTopTab(tab) {
+      document.querySelectorAll('.top-view').forEach(v => v.classList.add('hidden'));
+      document.getElementById('view-' + tab).classList.remove('hidden');
+
+      document.querySelectorAll('.top-tab-btn').forEach(b => {
+        const active = b.dataset.toptab === tab;
+        b.className = active
+          ? 'top-tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-blue-600 text-white shadow transition'
+          : 'top-tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700/60 transition';
+      });
+      document.querySelectorAll('.top-tab-btn-mob').forEach(b => {
+        const active = b.dataset.toptab === tab;
+        b.className = active
+          ? 'top-tab-btn-mob flex flex-col items-center justify-center py-2 px-1 text-[11px] font-bold border-b-2 border-amber-400 text-amber-400 transition'
+          : 'top-tab-btn-mob flex flex-col items-center justify-center py-2 px-1 text-[11px] font-bold border-b-2 border-transparent text-slate-400 transition';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchEditorTab(tab) {
+      document.querySelectorAll('.ed-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('edpanel-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.ed-tab-btn').forEach(b => {
+        const active = b.dataset.edtab === tab;
+        b.className = active
+          ? 'ed-tab-btn py-2 px-1 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 bg-white text-blue-700 shadow-sm border border-slate-200 transition'
+          : 'ed-tab-btn py-2 px-1 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 text-slate-500 hover:text-slate-800 transition';
+      });
+      if (tab === 'lucro') updateProfitPanel();
+      if (tab === 'historico') renderHistory();
+    }
+
+    function toggleOrcMobileView(mode) {
+      const ed = document.getElementById('editor-column');
+      const pr = document.getElementById('preview-column');
+      const bEd = document.getElementById('btn-mob-editor');
+      const bPr = document.getElementById('btn-mob-preview');
+      if (mode === 'preview') {
+        ed.classList.add('hidden');
+        pr.classList.remove('hidden');
+        bPr.className = 'py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition';
+        bEd.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition';
+        scaleA4Mobile();
+      } else {
+        pr.classList.add('hidden');
+        ed.classList.remove('hidden');
+        bEd.className = 'py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition';
+        bPr.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition';
+      }
+    }
+
+    function scaleA4Mobile() {
+      const doc = document.getElementById('pdf-document');
+      if (window.innerWidth < 1024) {
+        const scale = Math.min(1, (window.innerWidth - 36) / 794);
+        doc.style.transform = `scale(${scale})`;
+        doc.style.marginBottom = `-${(1 - scale) * 1122}px`;
+      } else {
+        doc.style.transform = 'none';
+        doc.style.marginBottom = '0';
+      }
+    }
+    window.addEventListener('resize', scaleA4Mobile);
+
+    function switchCalcModule(mod) {
+      document.querySelectorAll('.calc-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('cmod-' + mod).classList.remove('hidden');
+      document.querySelectorAll('.calc-mod-btn').forEach(b => {
+        const active = b.dataset.cmod === mod;
+        b.className = active
+          ? 'calc-mod-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold border border-amber-400 bg-amber-500 text-slate-950 shadow transition'
+          : 'calc-mod-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-200 hover:bg-slate-700 transition';
+      });
+    }
+
+    // =========================================================================
+    // 6. ABA 1 — ORÇAMENTOS, CATÁLOGO, ITENS, PIX E PDF
+    // =========================================================================
+    function setDocType(type, changePrefix = true) {
+      state.docType = type;
+      document.querySelectorAll('.doctype-btn').forEach(b => {
+        const active = b.dataset.doctype === type;
+        b.className = active
+          ? 'doctype-btn py-2 px-2 rounded-lg text-[11px] font-bold border border-blue-600 bg-blue-600 text-white transition'
+          : 'doctype-btn py-2 px-2 rounded-lg text-[11px] font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+      });
+      if (changePrefix) {
+        const map = { 'ORÇAMENTO': '#ORC', 'ORDEM DE SERVIÇO': '#OS', 'LAUDO TÉCNICO': '#LAUDO', 'RECIBO': '#REC' };
+        const el = document.getElementById('doc-number');
+        el.value = (el.value || '#ORC-2026-001').replace(/^#[A-Z]+/, map[type] || '#ORC');
+      }
+      // Ativa automaticamente assinatura do cliente para OS e Laudo Técnico
+      const autoEnable = (type === 'ORDEM DE SERVIÇO' || type === 'LAUDO TÉCNICO');
+      document.getElementById('toggle-client-sig').checked = autoEnable;
+      toggleClientSignature(autoEnable);
+      renderDocument();
+    }
+
+    function renderCatalog() {
+      const catEl = document.getElementById('catalog-categories');
+      catEl.innerHTML = Object.keys(CATALOG).map(cat => {
+        const active = cat === state.activeCat;
+        return `<button onclick="selectCat('${cat}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${active ? 'bg-[#0F172A] text-amber-400 border-[#0F172A]' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">${cat}</button>`;
+      }).join('');
+
+      const srvEl = document.getElementById('catalog-services');
+      srvEl.innerHTML = (CATALOG[state.activeCat] || []).map((s, i) => `
+        <button onclick="addCatalogService('${state.activeCat}', ${i})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-blue-50 hover:bg-blue-600 text-slate-700 hover:text-white border border-blue-200 transition">
+          + ${s.desc} <strong>(${fmtBRL(s.price)})</strong>
+        </button>
+      `).join('');
+    }
+
+    function selectCat(cat) {
+      state.activeCat = cat;
+      renderCatalog();
+    }
+
+    function addCatalogService(cat, idx) {
+      const s = CATALOG[cat][idx];
+      state.items.push({ id: Date.now() + Math.random(), desc: s.desc, qty: 1, unit: s.unit, price: s.price, cost: s.cost || 0 });
+      renderItemsEditor();
+      renderDocument();
+      showToast('Serviço adicionado ao orçamento!', 'success');
+    }
+
+    function addEmptyItem() {
+      state.items.push({ id: Date.now() + Math.random(), desc: '', qty: 1, unit: 'un', price: 0, cost: 0 });
+      renderItemsEditor();
+      renderDocument();
+    }
+
+    function removeItem(id) {
+      state.items = state.items.filter(i => i.id !== id);
+      renderItemsEditor();
+      renderDocument();
+    }
+
+    function updateItem(id, field, val) {
+      const it = state.items.find(i => i.id === id);
+      if (!it) return;
+      it[field] = (field === 'qty' || field === 'price' || field === 'cost') ? (parseFloat(val) || 0) : val;
+      renderDocument();
+    }
+
+    function renderItemsEditor() {
+      const el = document.getElementById('items-editor-list');
+      if (!state.items.length) {
+        el.innerHTML = `<p class="text-center text-xs text-slate-400 py-4 bg-slate-50 rounded-xl border border-dashed border-slate-300">Nenhum item adicionado.</p>`;
+        return;
+      }
+      el.innerHTML = state.items.map(it => `
+        <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+          <div class="flex gap-1.5">
+            <input type="text" value="${esc(it.desc)}" oninput="updateItem(${it.id}, 'desc', this.value)" placeholder="Descrição do serviço ou material" class="flex-1 text-xs font-semibold bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+            <button onclick="removeItem(${it.id})" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+          <div class="grid grid-cols-12 gap-1.5">
+            <div class="col-span-3"><label class="text-[9px] text-slate-400 font-bold">QTD</label><input type="number" step="any" value="${it.qty}" oninput="updateItem(${it.id}, 'qty', this.value)" class="w-full text-xs bg-white border border-slate-200 rounded-lg px-2 py-1" /></div>
+            <div class="col-span-3"><label class="text-[9px] text-slate-400 font-bold">UN</label>
+              <select onchange="updateItem(${it.id}, 'unit', this.value)" class="w-full text-xs bg-white border border-slate-200 rounded-lg px-1 py-1">
+                ${['un','m','m²','h','vb','kg'].map(u => `<option value="${u}" ${it.unit===u?'selected':''}>${u}</option>`).join('')}
+              </select>
+            </div>
+            <div class="col-span-3"><label class="text-[9px] text-slate-400 font-bold">R$ UNIT</label><input type="number" step="any" value="${it.price}" oninput="updateItem(${it.id}, 'price', this.value)" class="w-full text-xs font-bold bg-white border border-slate-200 rounded-lg px-2 py-1" /></div>
+            <div class="col-span-3"><label class="text-[9px] text-amber-600 font-bold">CUSTO</label><input type="number" step="any" value="${it.cost || 0}" oninput="updateItem(${it.id}, 'cost', this.value)" class="w-full text-xs bg-amber-50/50 border border-amber-200 rounded-lg px-2 py-1" /></div>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function populateProfile() {
+      document.getElementById('prof-name').value = state.profile.name || '';
+      document.getElementById('prof-spec').value = state.profile.spec || '';
+      document.getElementById('prof-doc').value = state.profile.doc || '';
+      document.getElementById('prof-reg').value = state.profile.reg || '';
+      document.getElementById('prof-phone').value = state.profile.phone || '';
+      document.getElementById('prof-city').value = state.profile.city || '';
+      document.getElementById('prof-pix-key').value = state.profile.pixKey || '';
+      document.getElementById('quick-pix-key').value = state.profile.pixKey || '';
+      document.getElementById('prof-pix-name').value = state.profile.pixName || '';
+      updateLogoThumb();
+    }
+
+    function saveProfile() {
+      state.profile.name = document.getElementById('prof-name').value;
+      state.profile.spec = document.getElementById('prof-spec').value;
+      state.profile.doc = document.getElementById('prof-doc').value;
+      state.profile.reg = document.getElementById('prof-reg').value;
+      state.profile.phone = document.getElementById('prof-phone').value;
+      state.profile.city = document.getElementById('prof-city').value;
+      state.profile.pixKey = document.getElementById('prof-pix-key').value;
+      document.getElementById('quick-pix-key').value = state.profile.pixKey;
+      state.profile.pixName = document.getElementById('prof-pix-name').value;
+      persistProfile();
+      renderDocument();
+    }
+
+    function syncPixKey(v) {
+      state.profile.pixKey = v;
+      document.getElementById('prof-pix-key').value = v;
+      persistProfile();
+      renderDocument();
+    }
+
+    function uploadLogo(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        state.profile.logo = ev.target.result;
+        persistProfile();
+        updateLogoThumb();
+        renderDocument();
+        showToast('Logomarca salva!', 'success');
+      };
+      r.readAsDataURL(f);
+    }
+
+    function removeLogo() {
+      state.profile.logo = '';
+      persistProfile();
+      updateLogoThumb();
+      renderDocument();
+    }
+
+    function updateLogoThumb() {
+      const box = document.getElementById('logo-thumb');
+      box.innerHTML = state.profile.logo
+        ? `<img src="${state.profile.logo}" class="max-w-full max-h-full object-contain" />`
+        : `<i data-lucide="image" class="w-6 h-6 text-slate-300"></i>`;
+      lucide.createIcons();
+    }
+
+    // GERADOR REAL DE PIX EMV BR CODE (CRC16-CCITT 0x1021)
+    function cleanPixStr(s, max) {
+      return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9 ]/g, '').trim().toUpperCase().slice(0, max);
+    }
+    function emv(id, val) { return id + String(val.length).padStart(2, '0') + val; }
+    function crc16(payload) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < payload.length; i++) {
+        crc ^= payload.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+    function buildPixPayload(key, name, city, amount, txid) {
+      const k = (key || '').trim();
+      if (!k) return '';
+      const nm = cleanPixStr(name || 'CAPTECHENG', 25) || 'CAPTECHENG';
+      const ct = cleanPixStr((city || 'BRASIL').split('-')[0], 15) || 'BRASIL';
+      const tx = cleanPixStr(txid || 'CAPTECH', 25).replace(/\s/g, '') || '***';
+      let p = emv('00', '01') + emv('26', emv('00', 'br.gov.bcb.pix') + emv('01', k)) + emv('52', '0000') + emv('53', '986');
+      if (amount > 0) p += emv('54', amount.toFixed(2));
+      p += emv('58', 'BR') + emv('59', nm) + emv('60', ct) + emv('62', emv('05', tx)) + '6304';
+      return p + crc16(p);
+    }
+
+    function renderDocument() {
+      // Logo e Empresa
+      const lBox = document.getElementById('a4-logo-box');
+      if (state.profile.logo) {
+        document.getElementById('a4-logo-img').src = state.profile.logo;
+        lBox.classList.remove('hidden');
+      } else lBox.classList.add('hidden');
+
+      const pName = state.profile.name || 'CapTechEng Serviços Técnicos';
+      document.getElementById('a4-prof-name').textContent = pName;
+      document.getElementById('a4-sig-prof').textContent = pName;
+      document.getElementById('a4-sig-prof-reg').textContent = state.profile.reg ? `Responsável Técnico • ${state.profile.reg}` : 'Responsável Técnico / Prestador';
+      document.getElementById('a4-prof-spec').textContent = state.profile.spec || '';
+      document.getElementById('a4-prof-meta').textContent = [state.profile.doc, state.profile.reg, state.profile.phone, state.profile.city].filter(Boolean).join(' • ');
+      document.getElementById('a4-doctype').textContent = state.docType;
+      const docNum = document.getElementById('doc-number').value || '#ORC-2026-001';
+      document.getElementById('a4-docnum').textContent = docNum;
+      document.getElementById('a4-docdate').textContent = 'Emissão: ' + new Date().toLocaleDateString('pt-BR');
+
+      // Cliente
+      const cName = document.getElementById('client-name').value.trim();
+      const cDoc = document.getElementById('client-doc').value.trim();
+      document.getElementById('a4-client-name').textContent = (cName || 'Cliente não informado') + (cDoc ? ` (${cDoc})` : '');
+      document.getElementById('a4-client-address').textContent = document.getElementById('client-address').value.trim() || 'Endereço não informado';
+      document.getElementById('a4-client-phone').textContent = document.getElementById('client-phone').value.trim() || '';
+      document.getElementById('a4-validity').textContent = 'Validade: ' + (document.getElementById('doc-validity').value || 15) + ' dias';
+      document.getElementById('a4-deadline').textContent = 'Prazo: ' + (document.getElementById('doc-deadline').value || 'A combinar');
+
+      // Itens
+      let subtotal = 0;
+      const tbody = document.getElementById('a4-items-body');
+      if (!state.items.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-5 text-center text-slate-400 italic">Nenhum item adicionado.</td></tr>`;
+      } else {
+        tbody.innerHTML = state.items.map((it, idx) => {
+          const sub = (it.qty || 0) * (it.price || 0);
+          subtotal += sub;
+          return `
+            <tr class="${idx % 2 === 1 ? 'bg-slate-50' : 'bg-white'}">
+              <td class="py-2 px-3 font-medium text-slate-800">${esc(it.desc || 'Item')}</td>
+              <td class="py-2 px-2 text-center text-slate-600">${it.qty} ${it.unit}</td>
+              <td class="py-2 px-2 text-right text-slate-600">${fmtBRL(it.price)}</td>
+              <td class="py-2 px-3 text-right font-bold text-slate-900">${fmtBRL(sub)}</td>
+            </tr>`;
+        }).join('');
+      }
+
+      const discVal = parseFloat(document.getElementById('doc-discount').value) || 0;
+      const discType = document.getElementById('doc-discount-type').value;
+      const discount = discType === '%' ? subtotal * (discVal / 100) : discVal;
+      const total = Math.max(0, subtotal - discount);
+
+      document.getElementById('a4-subtotal').textContent = fmtBRL(subtotal);
+      document.getElementById('a4-disc-row').classList.toggle('hidden', discount <= 0);
+      document.getElementById('a4-discount').textContent = '- ' + fmtBRL(discount);
+      document.getElementById('a4-total').textContent = fmtBRL(total);
+
+      // Condições
+      document.getElementById('a4-payment').textContent = document.getElementById('doc-payment').value;
+      document.getElementById('a4-warranty').textContent = document.getElementById('doc-warranty').value;
+      const notes = document.getElementById('doc-notes').value.trim();
+      document.getElementById('a4-notes-wrap').classList.toggle('hidden', !notes);
+      document.getElementById('a4-notes').textContent = notes;
+
+      // Pix
+      // Assinatura do Técnico
+      const sigImg = document.getElementById('a4-sig-img');
+      if (state.profile.signature) {
+        sigImg.src = state.profile.signature;
+        sigImg.classList.remove('hidden');
+      } else sigImg.classList.add('hidden');
+
+      // Assinatura do Cliente / Responsável
+      const sigGrid = document.getElementById('a4-sig-grid');
+      const clientCol = document.getElementById('a4-client-sig-col');
+      const cSigImg = document.getElementById('a4-client-sig-img');
+      if (state.clientSig.enabled) {
+        clientCol.classList.remove('hidden');
+        sigGrid.className = 'grid grid-cols-2 gap-8 items-end';
+        document.getElementById('a4-sig-client').textContent = state.clientSig.name || cName || 'Aceite do Cliente';
+        document.getElementById('a4-sig-client-role').textContent = state.clientSig.role || 'Cliente / Responsável';
+        if (state.clientSig.mode === 'screen' && state.clientSig.dataUrl) {
+          cSigImg.src = state.clientSig.dataUrl;
+          cSigImg.classList.remove('hidden');
+          document.getElementById('a4-sig-client-ts').textContent = `Assinado digitalmente em ${state.clientSig.timestamp}`;
+        } else {
+          cSigImg.classList.add('hidden');
+          document.getElementById('a4-sig-client-ts').textContent = 'Data: ____/____/________';
+        }
+      } else {
+        clientCol.classList.add('hidden');
+        sigGrid.className = 'grid grid-cols-1 max-w-xs mx-auto items-end';
+      }
+
+      totals = { subtotal, discount, total, pixAmount, pixPayload };
+      updateProfitPanel();
+    }
+
+    function copyPixCode() {
+      if (!totals.pixPayload) {
+        showToast('Informe sua Chave Pix e adicione itens para gerar o código.', 'error');
+        return;
+      }
+      copyTextValue(totals.pixPayload, 'Código Pix Copia e Cola copiado!');
+    }
+
+    function updateProfitPanel() {
+      const itemsCost = state.items.reduce((acc, it) => acc + ((it.qty || 0) * (it.cost || 0)), 0);
+      const extraCost = parseFloat(document.getElementById('extra-cost').value) || 0;
+      const totalCosts = itemsCost + extraCost;
+      const net = totals.total - totalCosts;
+      const margin = totals.total > 0 ? (net / totals.total) * 100 : 0;
+
+      document.getElementById('px-gross').textContent = fmtBRL(totals.total);
+      document.getElementById('px-costs').textContent = fmtBRL(totalCosts);
+      document.getElementById('px-net').textContent = fmtBRL(net);
+      document.getElementById('px-margin').textContent = margin.toFixed(1) + '%';
+
+      const bar = document.getElementById('px-bar');
+      const lbl = document.getElementById('px-health-label');
+      bar.style.width = Math.max(0, Math.min(100, margin)) + '%';
+      if (margin < 25) {
+        bar.className = 'h-full bg-rose-500 transition-all';
+        lbl.textContent = 'Margem Baixa (< 25%)';
+      } else if (margin < 45) {
+        bar.className = 'h-full bg-amber-500 transition-all';
+        lbl.textContent = 'Margem Moderada';
+      } else {
+        bar.className = 'h-full bg-emerald-500 transition-all';
+        lbl.textContent = 'Margem Excelente!';
+      }
+    }
+
+    // ASSINATURA DIGITAL
+    let sigCanvas, sigCtx, drawing = false;
+    function initSignaturePad() {
+      sigCanvas = document.getElementById('signature-pad');
+      sigCtx = sigCanvas.getContext('2d');
+      const rect = sigCanvas.getBoundingClientRect();
+      sigCanvas.width = rect.width || 360;
+      sigCanvas.height = rect.height || 96;
+      sigCtx.strokeStyle = '#0F172A';
+      sigCtx.lineWidth = 2;
+      sigCtx.lineCap = 'round';
+
+      if (state.profile.signature) {
+        const img = new Image();
+        img.onload = () => sigCtx.drawImage(img, 0, 0, sigCanvas.width, sigCanvas.height);
+        img.src = state.profile.signature;
+        document.getElementById('sig-placeholder').classList.add('hidden');
+      }
+
+      const pos = e => {
+        const r = sigCanvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: cx - r.left, y: cy - r.top };
+      };
+      const start = e => { drawing = true; document.getElementById('sig-placeholder').classList.add('hidden'); const p = pos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); };
+      const move = e => { if (!drawing) return; e.preventDefault(); const p = pos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); };
+      const end = () => { if (!drawing) return; drawing = false; state.profile.signature = sigCanvas.toDataURL('image/png'); persistProfile(); renderDocument(); };
+
+      sigCanvas.addEventListener('mousedown', start);
+      sigCanvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      sigCanvas.addEventListener('touchstart', start, { passive: false });
+      sigCanvas.addEventListener('touchmove', move, { passive: false });
+      sigCanvas.addEventListener('touchend', end);
+    }
+    function clearSignature() {
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      state.profile.signature = '';
+      document.getElementById('sig-placeholder').classList.remove('hidden');
+      persistProfile();
+      renderDocument();
+    }
+
+    // DUPLA ASSINATURA: CLIENTE / RESPONSÁVEL
+    let cSigCanvas, cSigCtx, cDrawing = false;
+    let mSigCanvas, mSigCtx, mDrawing = false;
+
+    function toggleClientSignature(checked) {
+      state.clientSig.enabled = checked;
+      document.getElementById('client-sig-panel').classList.toggle('hidden', !checked);
+      if (checked) {
+        setClientSigMode(state.clientSig.mode);
+        setTimeout(() => resizeClientCanvas(), 50);
+      }
+      renderDocument();
+    }
+
+    function updateClientSigFields() {
+      state.clientSig.name = document.getElementById('client-sig-name').value.trim();
+      state.clientSig.role = document.getElementById('client-sig-role').value.trim();
+      renderDocument();
+    }
+
+    function setClientSigMode(mode) {
+      state.clientSig.mode = mode;
+      const bScr = document.getElementById('btn-csig-screen');
+      const bPap = document.getElementById('btn-csig-paper');
+      bScr.className = mode === 'screen'
+        ? 'py-1.5 px-2 rounded-lg text-[11px] font-bold border border-blue-600 bg-blue-600 text-white transition'
+        : 'py-1.5 px-2 rounded-lg text-[11px] font-bold border border-slate-200 bg-white text-slate-600 transition';
+      bPap.className = mode === 'paper'
+        ? 'py-1.5 px-2 rounded-lg text-[11px] font-bold border border-blue-600 bg-blue-600 text-white transition'
+        : 'py-1.5 px-2 rounded-lg text-[11px] font-bold border border-slate-200 bg-white text-slate-600 transition';
+      document.getElementById('client-sig-screen-box').classList.toggle('hidden', mode !== 'screen');
+      if (mode === 'screen') setTimeout(() => resizeClientCanvas(), 50);
+      renderDocument();
+    }
+
+    function formatNowTimestamp() {
+      const d = new Date();
+      return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function resizeClientCanvas() {
+      if (!cSigCanvas) return;
+      const r = cSigCanvas.getBoundingClientRect();
+      if (r.width > 0 && cSigCanvas.width !== r.width) {
+        cSigCanvas.width = r.width;
+        cSigCanvas.height = r.height || 96;
+        cSigCtx.strokeStyle = '#0F172A';
+        cSigCtx.lineWidth = 2;
+        cSigCtx.lineCap = 'round';
+        if (state.clientSig.dataUrl) {
+          const img = new Image();
+          img.onload = () => cSigCtx.drawImage(img, 0, 0, cSigCanvas.width, cSigCanvas.height);
+          img.src = state.clientSig.dataUrl;
+        }
+      }
+    }
+
+    function initClientSignaturePad() {
+      cSigCanvas = document.getElementById('client-signature-pad');
+      cSigCtx = cSigCanvas.getContext('2d');
+      const pos = (cv, e) => {
+        const r = cv.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: cx - r.left, y: cy - r.top };
+      };
+      const start = e => { cDrawing = true; document.getElementById('client-sig-placeholder').classList.add('hidden'); const p = pos(cSigCanvas, e); cSigCtx.beginPath(); cSigCtx.moveTo(p.x, p.y); };
+      const move = e => { if (!cDrawing) return; e.preventDefault(); const p = pos(cSigCanvas, e); cSigCtx.lineTo(p.x, p.y); cSigCtx.stroke(); };
+      const end = () => {
+        if (!cDrawing) return;
+        cDrawing = false;
+        state.clientSig.dataUrl = cSigCanvas.toDataURL('image/png');
+        state.clientSig.timestamp = formatNowTimestamp();
+        const tsEl = document.getElementById('client-sig-ts-preview');
+        tsEl.textContent = 'Carimbo registrado: ' + state.clientSig.timestamp;
+        tsEl.classList.remove('hidden');
+        renderDocument();
+      };
+      cSigCanvas.addEventListener('mousedown', start);
+      cSigCanvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      cSigCanvas.addEventListener('touchstart', start, { passive: false });
+      cSigCanvas.addEventListener('touchmove', move, { passive: false });
+      cSigCanvas.addEventListener('touchend', end);
+
+      // Modal Canvas
+      mSigCanvas = document.getElementById('modal-client-sig-pad');
+      mSigCtx = mSigCanvas.getContext('2d');
+      const mStart = e => { mDrawing = true; const p = pos(mSigCanvas, e); mSigCtx.beginPath(); mSigCtx.moveTo(p.x, p.y); };
+      const mMove = e => { if (!mDrawing) return; e.preventDefault(); const p = pos(mSigCanvas, e); mSigCtx.lineTo(p.x, p.y); mSigCtx.stroke(); };
+      const mEnd = () => { mDrawing = false; };
+      mSigCanvas.addEventListener('mousedown', mStart);
+      mSigCanvas.addEventListener('mousemove', mMove);
+      window.addEventListener('mouseup', mEnd);
+      mSigCanvas.addEventListener('touchstart', mStart, { passive: false });
+      mSigCanvas.addEventListener('touchmove', mMove, { passive: false });
+      mSigCanvas.addEventListener('touchend', mEnd);
+    }
+
+    function clearClientSignature() {
+      if (cSigCtx) cSigCtx.clearRect(0, 0, cSigCanvas.width, cSigCanvas.height);
+      state.clientSig.dataUrl = '';
+      state.clientSig.timestamp = '';
+      document.getElementById('client-sig-placeholder').classList.remove('hidden');
+      document.getElementById('client-sig-ts-preview').classList.add('hidden');
+      renderDocument();
+    }
+
+    function openClientSigModal() {
+      document.getElementById('client-sig-modal').classList.remove('hidden');
+      setTimeout(() => {
+        const r = mSigCanvas.getBoundingClientRect();
+        mSigCanvas.width = r.width || 480;
+        mSigCanvas.height = r.height || 224;
+        mSigCtx.strokeStyle = '#0F172A';
+        mSigCtx.lineWidth = 2.5;
+        mSigCtx.lineCap = 'round';
+        mSigCtx.clearRect(0, 0, mSigCanvas.width, mSigCanvas.height);
+      }, 60);
+      lucide.createIcons();
+    }
+
+    function clearModalClientSig() {
+      mSigCtx.clearRect(0, 0, mSigCanvas.width, mSigCanvas.height);
+    }
+
+    function confirmModalClientSig() {
+      state.clientSig.dataUrl = mSigCanvas.toDataURL('image/png');
+      state.clientSig.timestamp = formatNowTimestamp();
+      document.getElementById('client-sig-placeholder').classList.add('hidden');
+      const tsEl = document.getElementById('client-sig-ts-preview');
+      tsEl.textContent = 'Carimbo registrado: ' + state.clientSig.timestamp;
+      tsEl.classList.remove('hidden');
+      resizeClientCanvas();
+      if (cSigCtx) {
+        cSigCtx.clearRect(0, 0, cSigCanvas.width, cSigCanvas.height);
+        const img = new Image();
+        img.onload = () => cSigCtx.drawImage(img, 0, 0, cSigCanvas.width, cSigCanvas.height);
+        img.src = state.clientSig.dataUrl;
+      }
+      closeModal('client-sig-modal');
+      renderDocument();
+      showToast('Assinatura do cliente registrada com carimbo!', 'success');
+    }
+
+    async function shareDocumentWebAPI() {
+      const client = document.getElementById('client-name').value.trim() || 'Cliente';
+      const num = document.getElementById('doc-number').value;
+      const text = `${state.docType} ${num} para ${client} — Total: ${fmtBRL(totals.total)}. Gerado em https://www.captecheng.com`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `CapTechEng ${state.docType} ${num}`, text, url: 'https://www.captecheng.com' });
+        } catch (e) {}
+      } else {
+        copyTextValue(text, 'Resumo copiado para compartilhar!');
+      }
+    }
+
+    function openWhatsAppModal() {
+      const client = document.getElementById('client-name').value.trim() || 'Cliente';
+      const prof = state.profile.name || 'CapTechEng';
+      const num = document.getElementById('doc-number').value;
+      const list = state.items.map(i => `▪️ ${i.qty} ${i.unit} - ${i.desc} (${fmtBRL((i.qty||0)*(i.price||0))})`).join('\n');
+      let msg = `Olá, *${client}*! 👋\n\nSegue o seu *${state.docType}* (${num}) preparado por *${prof}*:\n\n📋 *Serviços:*\n${list || '▪️ Conforme combinado'}\n\n💰 *Valor Total:* ${fmtBRL(totals.total)}\n⏱️ *Prazo:* ${document.getElementById('doc-deadline').value}\n📅 *Validade:* ${document.getElementById('doc-validity').value} dias\n`;
+      if (totals.pixPayload) {
+        msg += `\n💠 *Pagamento via Pix:*\nChave: ${state.profile.pixKey}\nPix Copia e Cola:\n\`\`\`${totals.pixPayload}\`\`\`\n`;
+      }
+      msg += `\nQualquer dúvida, estou à disposição! 🤝\n_Gerado em www.captecheng.com_`;
+      document.getElementById('zap-text').value = msg;
+      document.getElementById('whatsapp-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function sendWhatsAppNow() {
+      const txt = document.getElementById('zap-text').value;
+      const ph = (document.getElementById('client-phone').value || '').replace(/\D/g, '');
+      window.open(`https://wa.me/${ph.length >= 10 ? '55' + ph : ''}?text=${encodeURIComponent(txt)}`, '_blank');
+      closeModal('whatsapp-modal');
+    }
+
+    // =========================================================================
+    // 7. ABA 2 — SUPER CALCULADORA DE ENGENHARIA (6 MÓDULOS)
+    // =========================================================================
+    function copyReport(txt) { copyTextValue(txt, 'Laudo copiado!'); }
+    function zapReport(txt) {
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt + '\n\n_Calculado em www.captecheng.com_')}`, '_blank');
+      showToast('Relatório pronto para WhatsApp!', 'success');
+    }
+    function pushToQuoteNote(txt) {
+      const notes = document.getElementById('doc-notes');
+      notes.value = (notes.value ? notes.value + '\n\n' : '') + txt;
+      renderDocument();
+      showToast('Resultado lançado nas Observações do Orçamento!', 'success');
+    }
+
+    // MÓDULO 1.1: Conversor de Pressão
+    function convertPressure(src) {
+      const toBar = { bar: 1, psi: 1 / 14.5037738, kpa: 1 / 100, kgf: 1 / 1.0197162, mmca: 1 / 10197.162, mbar: 1 / 1000 };
+      const val = parseFloat(document.getElementById('p-' + src).value);
+      if (isNaN(val)) return;
+      const bar = val * toBar[src];
+      const set = (id, v) => { if (id !== src) document.getElementById('p-' + id).value = Number(v.toFixed(4)); };
+      set('bar', bar); set('psi', bar * 14.5037738); set('kpa', bar * 100);
+      set('kgf', bar * 1.0197162); set('mmca', bar * 10197.162); set('mbar', bar * 1000);
+    }
+    function getPressureReport() {
+      return `⚙️ *Conversão de Pressão (CapTechEng)*\n• ${document.getElementById('p-bar').value} bar\n• ${document.getElementById('p-psi').value} psi\n• ${document.getElementById('p-kpa').value} kPa\n• ${document.getElementById('p-kgf').value} kgf/cm²\n• ${document.getElementById('p-mmca').value} mmca | ${document.getElementById('p-mbar').value} mbar`;
+    }
+
+    // MÓDULO 1.2: P = F / A
+    function calcPFA() {
+      const mode = document.getElementById('pfa-mode').value;
+      document.getElementById('pfa-f-wrap').classList.toggle('hidden', mode === 'F');
+      document.getElementById('pfa-p-wrap').classList.toggle('hidden', mode === 'P');
+      document.getElementById('pfa-a-wrap').classList.toggle('hidden', mode === 'A');
+
+      const F = parseFloat(document.getElementById('pfa-f').value) || 0;
+      const Pbar = parseFloat(document.getElementById('pfa-p').value) || 0;
+      const aVal = parseFloat(document.getElementById('pfa-a-val').value) || 0;
+      const aUnit = document.getElementById('pfa-a-unit').value;
+
+      let areaM2 = 0;
+      if (aUnit === 'd_mm') { const r = (aVal / 1000) / 2; areaM2 = Math.PI * r * r; }
+      else if (aUnit === 'd_pol') { const r = (aVal * 0.0254) / 2; areaM2 = Math.PI * r * r; }
+      else if (aUnit === 'cm2') areaM2 = aVal / 10000;
+      else areaM2 = aVal;
+
+      let html = '', rep = '';
+      if (mode === 'P') {
+        if (areaM2 <= 0) { document.getElementById('pfa-result').innerHTML = 'Informe uma área/diâmetro maior que zero.'; return; }
+        const pa = F / areaM2, bar = pa / 100000, psi = bar * 14.5038, kgf = bar * 1.01972, kpa = pa / 1000;
+        html = `<p class="font-bold text-blue-800">Pressão Calculada: ${bar.toFixed(3)} bar (${psi.toFixed(2)} psi)</p><p>kgf/cm²: <strong>${kgf.toFixed(3)}</strong> | kPa: <strong>${kpa.toFixed(2)}</strong> | Área: ${(areaM2*10000).toFixed(2)} cm²</p>`;
+        rep = `⚙️ *Cálculo P = F / A*\nForça: ${F} N | Área: ${(areaM2*10000).toFixed(2)} cm²\nPressão: ${bar.toFixed(3)} bar | ${psi.toFixed(2)} psi | ${kgf.toFixed(3)} kgf/cm² | ${kpa.toFixed(2)} kPa`;
+      } else if (mode === 'F') {
+        const resF = (Pbar * 100000) * areaM2;
+        html = `<p class="font-bold text-blue-800">Força Resultante: ${resF.toFixed(2)} N (${(resF / 9.80665).toFixed(2)} kgf)</p><p>Área calculada: ${(areaM2*10000).toFixed(2)} cm²</p>`;
+        rep = `⚙️ *Cálculo F = P × A*\nPressão: ${Pbar} bar | Área: ${(areaM2*10000).toFixed(2)} cm²\nForça: ${resF.toFixed(2)} N (${(resF/9.80665).toFixed(2)} kgf)`;
+      } else {
+        if (Pbar <= 0) { document.getElementById('pfa-result').innerHTML = 'Informe pressão maior que zero.'; return; }
+        const resA = F / (Pbar * 100000);
+        const diamMm = Math.sqrt((4 * resA) / Math.PI) * 1000;
+        html = `<p class="font-bold text-blue-800">Área Necessária: ${(resA*10000).toFixed(2)} cm² (${resA.toFixed(6)} m²)</p><p>Diâmetro circular equivalente: <strong>${diamMm.toFixed(2)} mm</strong></p>`;
+        rep = `⚙️ *Cálculo A = F / P*\nForça: ${F} N | Pressão: ${Pbar} bar\nÁrea: ${(resA*10000).toFixed(2)} cm² | Ø Equiv.: ${diamMm.toFixed(2)} mm`;
+      }
+      document.getElementById('pfa-result').innerHTML = html;
+      lastReports.pfa = rep;
+    }
+
+    // MÓDULO 1.3: Gay-Lussac (Estanqueidade)
+    function calcGayLussac() {
+      const p1 = parseFloat(document.getElementById('gl-p1').value) || 0;
+      const t1 = parseFloat(document.getElementById('gl-t1').value) || 0;
+      const p2 = parseFloat(document.getElementById('gl-p2').value) || 0;
+      const t2 = parseFloat(document.getElementById('gl-t2').value) || 0;
+      const p1Abs = p1 + 1.01325, t1K = t1 + 273.15, t2K = t2 + 273.15;
+      if (t1K <= 0 || t2K <= 0) return;
+      const p2Esp = (p1Abs * (t2K / t1K)) - 1.01325;
+      const desvio = p2 - p2Esp;
+      const ok = desvio >= -0.02; // tolerância de leitura manométrica 0,02 bar
+      const box = document.getElementById('gl-result');
+      box.className = ok ? 'rounded-xl p-3.5 text-xs border bg-emerald-50 border-emerald-200 text-emerald-900 space-y-1' : 'rounded-xl p-3.5 text-xs border bg-rose-50 border-rose-200 text-rose-900 space-y-1';
+      const diag = ok ? 'ESTANQUE — Variação compatível com efeito térmico.' : 'ALERTA — Queda excede a variação térmica (possível vazamento).';
+      box.innerHTML = `<p class="font-extrabold">${diag}</p><p>Pressão Esperada (Gay-Lussac): <strong>${p2Esp.toFixed(3)} bar</strong> | Desvio Real: <strong>${desvio >= 0 ? '+' : ''}${desvio.toFixed(3)} bar</strong></p>`;
+      lastReports.gl = `🔥 *Teste de Estanqueidade (Gay-Lussac)*\nP1: ${p1} bar (${t1}°C) → P2: ${p2} bar (${t2}°C)\nP2 Esperada: ${p2Esp.toFixed(3)} bar | Desvio: ${desvio.toFixed(3)} bar\nDiagnóstico: ${diag}`;
+    }
+
+    // MÓDULO 1.4: Central GLP
+    function calcCentralGLP() {
+      let pot = parseFloat(document.getElementById('glp-pot').value) || 0;
+      if (document.getElementById('glp-pot-unit').value === 'kw') pot *= 860;
+      const cyl = document.getElementById('glp-cyl').value;
+      const qty = Math.max(1, parseInt(document.getElementById('glp-qty').value) || 1);
+      const hrsDay = Math.max(0.1, parseFloat(document.getElementById('glp-hours').value) || 1);
+
+      const kgCyl = cyl === 'P45' ? 45 : 190;
+      const vapRate = cyl === 'P45' ? 1.0 : 3.5;
+      const demandKgH = pot / 11800;
+      const totalVap = qty * vapRate;
+      const minCyls = Math.max(1, Math.ceil(demandKgH / vapRate));
+      const autHours = demandKgH > 0 ? (qty * kgCyl) / demandKgH : 0;
+      const autDays = autHours / hrsDay;
+      const ok = totalVap >= demandKgH;
+
+      const box = document.getElementById('glp-result');
+      box.className = ok ? 'rounded-xl p-3.5 text-xs border bg-emerald-50 border-emerald-200 text-emerald-900 space-y-1' : 'rounded-xl p-3.5 text-xs border bg-amber-50 border-amber-300 text-amber-900 space-y-1';
+      box.innerHTML = `
+        <p class="font-extrabold">${ok ? 'Bateria Dimensionada Corretamente (Sem risco de congelamento)' : `ALERTA: Taxa insuficiente! Mínimo recomendado: ${minCyls} cilindros ${cyl}`}</p>
+        <p>Demanda: <strong>${demandKgH.toFixed(2)} kg/h</strong> | Capacidade de Vaporização: <strong>${totalVap.toFixed(1)} kg/h</strong></p>
+        <p>Autonomia Estimada: <strong>${autHours.toFixed(1)} horas</strong> (aprox. <strong>${autDays.toFixed(1)} dias</strong>)</p>
+      `;
+      lastReports.glp = `🔥 *Dimensionamento Central GLP (${qty}x ${cyl})*\nDemanda: ${demandKgH.toFixed(2)} kg/h | Vaporização: ${totalVap.toFixed(1)} kg/h\nMínimo de Cilindros: ${minCyls} | Autonomia: ${autHours.toFixed(1)}h (${autDays.toFixed(1)} dias)`;
+    }
+
+    // MÓDULO 1.5: Renouard
+    function calcRenouard() {
+      const gas = document.getElementById('ren-gas').value;
+      const d = gas === 'GLP' ? 1.8 : 0.6;
+      const pcs = gas === 'GLP' ? 24000 : 9400; // kcal/m³ aprox.
+      const load = parseFloat(document.getElementById('ren-load').value) || 0;
+      const Q = document.getElementById('ren-load-unit').value === 'kcal' ? (load / pcs) : load;
+      const L = parseFloat(document.getElementById('ren-l').value) || 0;
+      const D = parseFloat(document.getElementById('ren-d').value) || 1;
+      const P1mbar = parseFloat(document.getElementById('ren-p1').value) || 1;
+
+      if (D <= 0 || P1mbar <= 0) return;
+
+      let dPmbar = 0, P2mbar = P1mbar, regime = 'Baixa Pressão';
+      if (P1mbar <= 75) {
+        dPmbar = 23200 * d * L * Math.pow(Q, 1.82) * Math.pow(D, -4.82);
+        P2mbar = Math.max(0, P1mbar - dPmbar);
+      } else {
+        regime = 'Média Pressão';
+        const P1abs = (P1mbar / 1000) + 1.01325;
+        const diffSq = 48.6 * d * L * Math.pow(Q, 1.82) * Math.pow(D, -4.82);
+        const P2abs = Math.sqrt(Math.max(0, P1abs * P1abs - diffSq));
+        P2mbar = Math.max(0, (P2abs - 1.01325) * 1000);
+        dPmbar = P1mbar - P2mbar;
+      }
+
+      const pct = (dPmbar / P1mbar) * 100;
+      const PabsBar = (P1mbar / 1000) + 1.01325;
+      const vel = (354 * Q) / (D * D * PabsBar);
+      const okVel = vel <= 20;
+      const okDrop = pct <= 10;
+
+      const box = document.getElementById('ren-result');
+      box.className = (okVel && okDrop) ? 'rounded-xl p-4 text-xs border bg-emerald-50 border-emerald-200 text-emerald-900 space-y-1' : 'rounded-xl p-4 text-xs border bg-rose-50 border-rose-200 text-rose-900 space-y-1';
+      box.innerHTML = `
+        <p class="font-extrabold">${(okVel && okDrop) ? 'APROVADO — Dentro dos limites práticos (NBR 15526)' : 'ATENÇÃO — Aumente o diâmetro da tubulação!'}</p>
+        <p>Regime: <strong>${regime}</strong> | Vazão: <strong>${Q.toFixed(3)} m³/h</strong> | Velocidade: <strong>${vel.toFixed(2)} m/s</strong> (Máx: 20 m/s)</p>
+        <p>Perda de Carga (ΔP): <strong>${dPmbar.toFixed(2)} mbar (${pct.toFixed(2)}%)</strong> | Pressão Final: <strong>${P2mbar.toFixed(2)} mbar</strong></p>
+      `;
+      lastReports.ren = `🔥 *Cálculo de Rede de Gás — Renouard (${gas})*\nVazão: ${Q.toFixed(3)} m³/h | L: ${L}m | Ø: ${D}mm\nΔP: ${dPmbar.toFixed(2)} mbar (${pct.toFixed(2)}%) | P_final: ${P2mbar.toFixed(2)} mbar | Vel: ${vel.toFixed(2)} m/s`;
+    }
+
+    // MÓDULO 2: Elétrica
+    function calcEletrica() {
+      const V = parseFloat(document.getElementById('el-v').value) || 220;
+      const sys = document.getElementById('el-sys').value;
+      const rho = parseFloat(document.getElementById('el-mat').value) || 0.0172;
+      const val = parseFloat(document.getElementById('el-val').value) || 0;
+      const unit = document.getElementById('el-unit').value;
+      const fp = Math.max(0.5, Math.min(1, parseFloat(document.getElementById('el-fp').value) || 0.95));
+      const L = parseFloat(document.getElementById('el-dist').value) || 0;
+
+      let I = 0;
+      if (unit === 'A') I = val;
+      else {
+        const P = unit === 'CV' ? val * 735.5 : val;
+        I = sys === 'tri' ? P / (V * Math.sqrt(3) * fp) : P / (V * fp);
+      }
+
+      const k = sys === 'tri' ? Math.sqrt(3) : 2;
+      const bitolas = [
+        { s: 1.5, amp: 15.5, disj: 10 }, { s: 2.5, amp: 21, disj: 20 }, { s: 4, amp: 28, disj: 25 },
+        { s: 6, amp: 36, disj: 32 }, { s: 10, amp: 50, disj: 50 }, { s: 16, amp: 68, disj: 63 },
+        { s: 25, amp: 89, disj: 80 }, { s: 35, amp: 110, disj: 100 }, { s: 50, amp: 134, disj: 125 },
+        { s: 70, amp: 171, disj: 160 }, { s: 95, amp: 207, disj: 200 }
+      ];
+
+      let chosen = bitolas[bitolas.length - 1];
+      for (const b of bitolas) {
+        const dvPct = (((k * rho * L * I) / b.s) / V) * 100;
+        if (b.amp >= I * 1.05 && dvPct <= 4) { chosen = b; break; }
+      }
+      const dvVolts = (k * rho * L * I) / chosen.s;
+      const dvPct = (dvVolts / V) * 100;
+
+      document.getElementById('el-result').innerHTML = `
+        <p class="font-extrabold text-blue-900">Corrente de Projeto: ${I.toFixed(2)} A</p>
+        <p>Bitola Recomendada: <strong>${chosen.s} mm²</strong> | Disjuntor Comercial: <strong>${chosen.disj} A</strong></p>
+        <p>Queda de Tensão: <strong>${dvVolts.toFixed(2)} V (${dvPct.toFixed(2)}%)</strong></p>
+      `;
+      lastReports.el = `⚡ *Dimensionamento Elétrico (NBR 5410)*\nTensão: ${V}V (${sys}) | Corrente: ${I.toFixed(2)}A | Distância: ${L}m\nCabo Sugerido: ${chosen.s} mm² | Disjuntor: ${chosen.disj}A | Queda: ${dvPct.toFixed(2)}%`;
+    }
+
+    function calcKwh() {
+      const w = parseFloat(document.getElementById('kwh-w').value) || 0;
+      const h = parseFloat(document.getElementById('kwh-h').value) || 0;
+      const d = parseFloat(document.getElementById('kwh-d').value) || 0;
+      const tar = parseFloat(document.getElementById('kwh-tar').value) || 0;
+      const dayKwh = (w * h) / 1000;
+      const monKwh = dayKwh * d;
+      const cost = monKwh * tar;
+      document.getElementById('kwh-result').innerHTML = `
+        <p class="font-extrabold text-emerald-900">Custo Mensal Estimado: ${fmtBRL(cost)}</p>
+        <p>Consumo Diário: <strong>${dayKwh.toFixed(2)} kWh</strong> | Mensal: <strong>${monKwh.toFixed(2)} kWh</strong></p>
+      `;
+      lastReports.kwh = `⚡ *Consumo Elétrico*\nPotência: ${w}W (${h}h/dia × ${d} dias)\nConsumo Mensal: ${monKwh.toFixed(2)} kWh | Custo: ${fmtBRL(cost)}`;
+    }
+
+    // MÓDULO 3: HVAC
+    function calcHVAC() {
+      const area = parseFloat(document.getElementById('hvac-area').value) || 0;
+      const sun = parseFloat(document.getElementById('hvac-sun').value) || 600;
+      const ppl = Math.max(1, parseInt(document.getElementById('hvac-ppl').value) || 1);
+      const eq = Math.max(0, parseInt(document.getElementById('hvac-eq').value) || 0);
+      const high = document.getElementById('hvac-high').checked;
+
+      let btu = (area * sun) + ((ppl - 1) * sun) + (eq * 600);
+      if (high) btu *= 1.15;
+      const caps = [9000, 12000, 18000, 24000, 30000, 36000, 48000, 60000];
+      const split = caps.find(c => c >= btu) || 60000;
+      const kwConv = (split / 3412) / 3.0;
+      const costConv = kwConv * 8 * 30 * 0.92;
+      const costInv = costConv * 0.62;
+
+      document.getElementById('hvac-result').innerHTML = `
+        <p class="font-extrabold text-blue-900">Carga Térmica: ${Math.round(btu).toLocaleString('pt-BR')} BTU/h → Split Recomendado: ${split.toLocaleString('pt-BR')} BTU/h</p>
+        <p>Estimativa mensal (8h/dia): Convencional ~<strong>${fmtBRL(costConv)}</strong> | Inverter ~<strong>${fmtBRL(costInv)}</strong> (economia de ~38%)</p>
+      `;
+      lastReports.hvac = `❄️ *Carga Térmica HVAC*\nÁrea: ${area}m² | Carga: ${Math.round(btu)} BTU/h\nSplit Recomendado: ${split.toLocaleString('pt-BR')} BTU/h`;
+    }
+
+    // MÓDULO 4: Hidráulica
+    function calcReynolds() {
+      const qVal = parseFloat(document.getElementById('hid-q').value) || 0;
+      const qM3s = document.getElementById('hid-qunit').value === 'lmin' ? qVal / 60000 : qVal / 3600;
+      const dM = (parseFloat(document.getElementById('hid-d').value) || 1) / 1000;
+      const area = Math.PI * Math.pow(dM / 2, 2);
+      const v = area > 0 ? qM3s / area : 0;
+      const re = (v * dM) / 1.004e-6;
+      const reg = re < 2000 ? 'Laminar' : (re <= 4000 ? 'Transição' : 'Turbulento');
+      const alertV = v > 3.0;
+      const box = document.getElementById('hid-result');
+      box.className = alertV ? 'rounded-xl p-3.5 text-xs border bg-rose-50 border-rose-200 text-rose-900 space-y-1' : 'rounded-xl p-3.5 text-xs border bg-emerald-50 border-emerald-200 text-emerald-900 space-y-1';
+      box.innerHTML = `
+        <p class="font-extrabold">Velocidade: ${v.toFixed(2)} m/s ${alertV ? '— ALERTA: > 3,0 m/s (risco de ruído/golpe de aríete)' : '(Dentro da norma)'}</p>
+        <p>Reynolds (Re): <strong>${Math.round(re).toLocaleString('pt-BR')}</strong> (${reg}) | Seção: ${(area*10000).toFixed(2)} cm²</p>
+      `;
+      lastReports.hid = `💧 *Escoamento Hidráulico*\nVelocidade: ${v.toFixed(2)} m/s | Reynolds: ${Math.round(re)} (${reg})`;
+    }
+
+    function calcPump() {
+      const q = parseFloat(document.getElementById('pump-q').value) || 0;
+      const h = parseFloat(document.getElementById('pump-h').value) || 0;
+      const eff = Math.max(0.1, (parseFloat(document.getElementById('pump-eff').value) || 65) / 100);
+      const cv = (q * h) / (270 * eff);
+      const kw = cv * 0.7355;
+      const motors = [0.5, 0.75, 1, 1.5, 2, 3, 5, 7.5, 10, 15, 20];
+      const com = motors.find(m => m >= cv) || Math.ceil(cv);
+      document.getElementById('pump-result').innerHTML = `
+        <p class="font-extrabold text-blue-900">Potência no Eixo: ${cv.toFixed(2)} CV (${kw.toFixed(2)} kW)</p>
+        <p>Motor Comercial Sugerido: <strong>${com} CV</strong></p>
+      `;
+      lastReports.pump = `💧 *Dimensionamento de Bomba*\nVazão: ${q} m³/h | Altura: ${h} mca | Rend.: ${(eff*100).toFixed(0)}%\nPotência: ${cv.toFixed(2)} CV (${kw.toFixed(2)} kW) → Motor: ${com} CV`;
+    }
+
+    // MÓDULO 5: Obras
+    function calcObras() {
+      // Pisos
+      const area = parseFloat(document.getElementById('ob-area').value) || 0;
+      const loss = parseFloat(document.getElementById('ob-loss').value) || 0;
+      const pw = (parseFloat(document.getElementById('ob-pw').value) || 1) / 100;
+      const pl = (parseFloat(document.getElementById('ob-pl').value) || 1) / 100;
+      const pBox = parseInt(document.getElementById('ob-box').value) || 0;
+      const areaTotal = area * (1 + loss / 100);
+      const pcs = Math.ceil(areaTotal / (pw * pl));
+      const boxes = pBox > 0 ? Math.ceil(pcs / pBox) : 0;
+      document.getElementById('ob-piso-res').innerHTML = `<p>Área c/ Perda: <strong>${areaTotal.toFixed(2)} m²</strong></p><p>Peças: <strong>${pcs} un</strong> ${boxes ? `| Caixas: <strong>${boxes}</strong>` : ''}</p>`;
+      lastReports.piso = `🧱 *Cálculo de Pisos/Revestimento*\nÁrea c/ ${loss}% perda: ${areaTotal.toFixed(2)} m² | ${pcs} peças${boxes ? ' ('+boxes+' caixas)' : ''}`;
+
+      // Pintura
+      const ptA = parseFloat(document.getElementById('pt-area').value) || 0;
+      const coats = parseFloat(document.getElementById('pt-coats').value) || 1;
+      const yld = Math.max(1, parseFloat(document.getElementById('pt-yield').value) || 10);
+      const liters = (ptA * coats) / yld;
+      const l18 = Math.floor(liters / 18);
+      const rem = liters - l18 * 18;
+      const l36 = Math.ceil(rem / 3.6);
+      document.getElementById('ob-pint-res').innerHTML = `<p>Total de Tinta: <strong>${liters.toFixed(1)} Litros</strong></p><p>Sugestão: <strong>${l18} lata(s) 18L</strong> + <strong>${l36} galão(ões) 3,6L</strong></p>`;
+      lastReports.pint = `🎨 *Cálculo de Pintura*\nÁrea: ${ptA}m² (${coats} demãos) → ${liters.toFixed(1)}L (${l18}x 18L + ${l36}x 3,6L)`;
+
+      // Concreto
+      const vol = (parseFloat(document.getElementById('cc-l').value)||0) * (parseFloat(document.getElementById('cc-w').value)||0) * ((parseFloat(document.getElementById('cc-h').value)||0)/100);
+      const mix = document.getElementById('cc-mix').value;
+      const cfg = { estrutural: { s: 7, ar: 0.56, br: 0.84 }, contrapiso: { s: 5.5, ar: 0.85, br: 0 }, assentamento: { s: 4, ar: 0.95, br: 0 } }[mix];
+      const sacos = Math.ceil(vol * cfg.s), areia = vol * cfg.ar, brita = vol * cfg.br;
+      document.getElementById('ob-conc-res').innerHTML = `<p>Volume: <strong>${vol.toFixed(2)} m³</strong> | Cimento 50kg: <strong>${sacos} sacos</strong></p><p>Areia: <strong>${areia.toFixed(2)} m³</strong> ${brita > 0 ? `| Brita: <strong>${brita.toFixed(2)} m³</strong>` : ''}</p>`;
+      lastReports.conc = `🏗️ *Concreto/Argamassa (${mix})*\nVolume: ${vol.toFixed(2)} m³ | ${sacos} sacos cimento | Areia: ${areia.toFixed(2)} m³${brita>0 ? ' | Brita: '+brita.toFixed(2)+' m³' : ''}`;
+    }
+
+    // MÓDULO 6: Mecânica
+    function calcMecanica() {
+      let f = parseFloat(document.getElementById('mec-f').value) || 0;
+      if (document.getElementById('mec-fu').value === 'kgf') f *= 9.80665;
+      let d = parseFloat(document.getElementById('mec-d').value) || 0;
+      if (document.getElementById('mec-du').value === 'cm') d /= 100;
+      const rpm = parseFloat(document.getElementById('mec-rpm').value) || 0;
+      const T = f * d;
+      const kw = (T * rpm) / 9549;
+      const cv = kw / 0.7355;
+      document.getElementById('mec-result').innerHTML = `
+        <p class="font-extrabold text-blue-900">Torque: ${T.toFixed(2)} N·m (${(T*0.101972).toFixed(2)} kgf·m)</p>
+        <p>Potência Rotativa: <strong>${kw.toFixed(2)} kW</strong> | <strong>${cv.toFixed(2)} CV</strong></p>
+      `;
+      lastReports.mec = `⚙️ *Torque e Potência Mecânica*\nTorque: ${T.toFixed(2)} N·m | RPM: ${rpm} | Potência: ${kw.toFixed(2)} kW (${cv.toFixed(2)} CV)`;
+    }
+
+    function convertTorque(src) {
+      const toNm = { nm: 1, kgfm: 9.80665, lbft: 1.355818 };
+      const v = parseFloat(document.getElementById('tq-' + src).value);
+      if (isNaN(v)) return;
+      const nm = v * toNm[src];
+      if (src !== 'nm') document.getElementById('tq-nm').value = Number(nm.toFixed(3));
+      if (src !== 'kgfm') document.getElementById('tq-kgfm').value = Number((nm * 0.101972).toFixed(3));
+      if (src !== 'lbft') document.getElementById('tq-lbft').value = Number((nm * 0.737562).toFixed(3));
+    }
+
+    // =========================================================================
+    // 8. MODAIS LEGAIS (ADSENSE / LGPD)
+    // =========================================================================
+    function openLegalModal(type) {
+      const data = {
+        sobre: {
+          title: 'Sobre a CapTechEng (www.captecheng.com)',
+          body: '<p>A <strong>CapTechEng</strong> é uma plataforma digital 100% gratuita criada para apoiar engenheiros, técnicos de gás GLP, eletricistas, encanadores, profissionais de HVAC e autônomos em todo o Brasil.</p><p>Nossa missão é democratizar ferramentas técnicas de alta precisão — como cálculos de redes de gás pela Fórmula de Renouard, compensação térmica de estanqueidade (Gay-Lussac), dimensionamento elétrico NBR 5410 e emissão profissional de orçamentos em PDF com QR Code Pix.</p>'
+        },
+        privacidade: {
+          title: 'Política de Privacidade (LGPD & Google AdSense)',
+          body: '<p>A <strong>CapTechEng (www.captecheng.com)</strong> respeita a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018). Todos os dados de orçamentos, logomarcas, chaves Pix e histórico inseridos na ferramenta ficam armazenados <strong>exclusivamente no navegador do usuário (localStorage)</strong> e não são enviados a servidores externos.</p><p><strong>Cookies e Publicidade (Google AdSense):</strong> Utilizamos fornecedores de terceiros, incluindo o Google, que empregam cookies (como o cookie DART) para exibir anúncios relevantes com base em visitas anteriores a este e outros sites. Você pode gerenciar ou desativar a publicidade personalizada acessando as Configurações de Anúncios do Google.</p>'
+        },
+        termos: {
+          title: 'Termos de Uso',
+          body: '<p>O uso das calculadoras e do gerador de documentos da <strong>CapTechEng</strong> é totalmente gratuito para fins pessoais e comerciais.</p><p><strong>Responsabilidade Técnica:</strong> As equações e resultados fornecidos têm caráter de apoio técnico e educacional. Projetos de engenharia, instalações de gás combustível e redes elétricas devem ser sempre validados e executados por profissional legalmente habilitado (CREA / CFT) seguindo as normas ABNT vigentes.</p>'
+        },
+        contato: {
+          title: 'Contato — CapTechEng',
+          body: '<p>Tem sugestões de novas calculadoras, parcerias comerciais ou dúvidas técnicas?</p><p><strong>Site Oficial:</strong> https://www.captecheng.com<br><strong>E-mail:</strong> contato@captecheng.com</p><p>Respondemos normalmente em até 48 horas úteis.</p>'
+        }
+      };
+      document.getElementById('legal-title').textContent = data[type].title;
+      document.getElementById('legal-body').innerHTML = data[type].body;
+      document.getElementById('legal-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 9. UTILITÁRIOS
+    // =========================================================================
+    function fmtBRL(v) { return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+    function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function maskPhone(el) {
+      let v = el.value.replace(/\D/g, '').slice(0, 11);
+      if (v.length > 6) v = `(${v.slice(0,2)}) ${v.slice(2, v.length===11?7:6)}-${v.slice(v.length===11?7:6)}`;
+      else if (v.length > 2) v = `(${v.slice(0,2)}) ${v.slice(2)}`;
+      el.value = v;
+    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function copyTextValue(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg || 'Copiado!', 'success');
+      } catch (e) {
+        showToast('Não foi possível copiar.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const cls = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', info: 'bg-[#0F172A] text-white' }[type] || 'bg-[#0F172A] text-white';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg ${cls} transition-opacity duration-300`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
+    }
+  </script>
+</body>
+</html>
